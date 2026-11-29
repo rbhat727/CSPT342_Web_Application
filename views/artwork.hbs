@@ -1,84 +1,111 @@
 {{#if apiError}}
-  <h1>Artwork unavailable</h1>
+<h1>Artwork unavailable</h1>
 
-  <p role="alert">The museum isn't responding right now. Please try again in a moment.</p>
+<p role="alert">The museum isn't responding right now. Please try again in a moment.</p>
 
-  <p><a href="/search">Return to search</a></p>
+<p><a href="/search">Return to search</a></p>
 {{else}}
-  <article class="artwork">
-    <h1>{{artwork.title}}</h1>
+<article class="artwork">
+  <h1>{{artwork.title}}</h1>
 
-    {{#if artwork.imageHeight}}
-      <img class="artwork-image" src="{{artwork.imageUrl}}" alt="{{artwork.altText}}" width="{{artwork.imageWidth}}" height="{{artwork.imageHeight}}">
-    {{else}}
-      <img class="artwork-image" src="{{artwork.imageUrl}}" alt="{{artwork.altText}}">
+  {{#if artwork.imageHeight}}
+  <img class="artwork-image" src="{{artwork.imageUrl}}" alt="{{artwork.altText}}" width="{{artwork.imageWidth}}"
+    height="{{artwork.imageHeight}}">
+  {{else}}
+  <img class="artwork-image" src="{{artwork.imageUrl}}" alt="{{artwork.altText}}">
+  {{/if}}
+
+  <dl class="artwork-details">
+    <dt>Artist</dt>
+    <dd>
+      {{#each artwork.artistLines}}
+      <span class="detail-line">{{this}}</span>
+      {{/each}}
+    </dd>
+
+    {{#if artwork.date}}
+    <dt>Date</dt>
+    <dd>{{artwork.date}}</dd>
     {{/if}}
 
-    <dl class="artwork-details">
-      <dt>Artist</dt>
-      <dd>
-        {{#each artwork.artistLines}}
-          <span class="detail-line">{{this}}</span>
-        {{/each}}
-      </dd>
+    {{#if artwork.medium}}
+    <dt>Medium</dt>
+    <dd>{{artwork.medium}}</dd>
+    {{/if}}
 
-      {{#if artwork.date}}
-        <dt>Date</dt>
-        <dd>{{artwork.date}}</dd>
-      {{/if}}
+    {{#if artwork.creditLine}}
+    <dt>Credit line</dt>
+    <dd>{{artwork.creditLine}}</dd>
+    {{/if}}
 
-      {{#if artwork.medium}}
-        <dt>Medium</dt>
-        <dd>{{artwork.medium}}</dd>
-      {{/if}}
+    <dt>At the museum</dt>
+    <dd>{{artwork.onViewText}}</dd>
+  </dl>
 
-      {{#if artwork.creditLine}}
-        <dt>Credit line</dt>
-        <dd>{{artwork.creditLine}}</dd>
-      {{/if}}
+  <p><a href="{{artwork.museumUrl}}">View this work on the Art Institute's website</a></p>
 
-      <dt>At the museum</dt>
-      <dd>{{artwork.onViewText}}</dd>
-    </dl>
+  <section class="save-note" aria-labelledby="save-note-heading">
+    <h2 id="save-note-heading">Save a note</h2>
 
-    <p><a href="{{artwork.museumUrl}}">View this work on the Art Institute's website</a></p>
+    <form action="/collection" method="POST">
+      <input type="hidden" name="artworkId" value="{{artwork.id}}">
 
-    <details class="artwork-data" id="artwork-data">
-      <summary>Museum data for this work (JSON)</summary>
+      <label for="note">Your note</label>
+      <textarea id="note" name="note" maxlength="1000" required></textarea>
 
-      <p>This is the record our app receives from the Art Institute's API. You can also <a href="/api/artworks/{{artwork.id}}">open the raw JSON</a>, which shows the data alone; use your browser's Back button to return.</p>
+      <label for="rating">Rating (optional)</label>
+      <select id="rating" name="rating">
+        <option value="">No rating</option>
+        <option value="1">1 star</option>
+        <option value="2">2 stars</option>
+        <option value="3">3 stars</option>
+        <option value="4">4 stars</option>
+        <option value="5">5 stars</option>
+      </select>
 
-      <pre id="artwork-data-output" tabindex="0" aria-label="Artwork data in JSON">Open this section to load the data.</pre>
-    </details>
-  </article>
+      <button type="submit">Save to My Notebook</button>
+    </form>
+  </section>
 
-  <script>
-    // When the section above is opened for the first time, ask our own JSON
-    // route for this artwork's record and show it as indented text.
-    (function () {
-      var section = document.getElementById('artwork-data');
-      var output = document.getElementById('artwork-data-output');
-      var loaded = false;
+  <details class="artwork-data" id="artwork-data">
+    <summary>Museum data for this work (JSON)</summary>
 
-      section.addEventListener('toggle', function () {
-        if (!section.open || loaded) {
-          return;
-        }
-        loaded = true;
-        output.textContent = 'Loading...';
+    <p>This is the record our app receives from the Art Institute's API. You can also <a
+        href="/api/artworks/{{artwork.id}}">open the raw JSON</a>, which shows the data alone; use your browser's Back
+      button to return.</p>
 
-        fetch('/api/artworks/{{artwork.id}}')
-          .then(function (response) {
-            return response.json();
-          })
-          .then(function (record) {
-            output.textContent = JSON.stringify(record, null, 2);
-          })
-          .catch(function () {
-            loaded = false;
-            output.textContent = 'The data could not be loaded. Close this section and open it again to retry.';
-          });
-      });
-    })();
-  </script>
+    <pre id="artwork-data-output" tabindex="0"
+      aria-label="Artwork data in JSON">Open this section to load the data.</pre>
+  </details>
+</article>
+
+<script>
+  // When the section above is opened for the first time, ask our own JSON
+  // route for this artwork's record and show it as indented text.
+  (function () {
+    var section = document.getElementById('artwork-data');
+    var output = document.getElementById('artwork-data-output');
+    var loaded = false;
+
+    section.addEventListener('toggle', function () {
+      if (!section.open || loaded) {
+        return;
+      }
+      loaded = true;
+      output.textContent = 'Loading...';
+
+      fetch('/api/artworks/{{artwork.id}}')
+        .then(function (response) {
+          return response.json();
+        })
+        .then(function (record) {
+          output.textContent = JSON.stringify(record, null, 2);
+        })
+        .catch(function () {
+          loaded = false;
+          output.textContent = 'The data could not be loaded. Close this section and open it again to retry.';
+        });
+    });
+  })();
+</script>
 {{/if}}

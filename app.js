@@ -334,6 +334,71 @@ app.get('/collection', async (req, res) => {
   res.render('notebook', { title: 'My Notebook', notes });
 });
 
+
+/* ---------- Module C: Save a note ---------- */
+app.post('/collection', async (req, res, next) => {
+  try {
+    // Read and validate the artwork ID from the form.
+    const artworkId =
+      typeof req.body.artworkId === 'string'
+        ? req.body.artworkId.trim()
+        : '';
+
+    // Read the note text.
+    const note =
+      typeof req.body.note === 'string'
+        ? req.body.note.trim().slice(0, 1000)
+        : '';
+
+    // Rating is optional.
+    const ratingText =
+      typeof req.body.rating === 'string'
+        ? req.body.rating.trim()
+        : '';
+
+    if (!isValidArtworkId(artworkId) || !note) {
+      return res.status(400).send(
+        'Please provide a valid artwork and a note.'
+      );
+    }
+
+    let rating = null;
+
+    if (ratingText !== '') {
+      rating = Number(ratingText);
+
+      if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+        return res.status(400).send(
+          'Rating must be a whole number from 1 to 5.'
+        );
+      }
+    }
+
+    // Get the artwork information from the museum, not from user input.
+    const artwork = await fetchArtwork(artworkId);
+
+    if (!artwork) {
+      return renderNotFound(res);
+    }
+
+    // Save the note using our existing database function.
+    await db.createNote({
+      artworkId: artwork.id,
+      title: artwork.title,
+      artist: artwork.artist_title || 'Artist unknown',
+      imageId: artwork.image_id || null,
+      note,
+      rating
+    });
+
+    // Show the updated notebook.
+    res.redirect('/collection');
+  } catch (error) {
+    next(error);
+  }
+});
+
+
 /* ---------- Route map (planned) ----------
    Kernel
      GET  /search                 search the Art Institute API, show results (built)
