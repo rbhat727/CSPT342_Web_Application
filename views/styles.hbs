@@ -9,6 +9,12 @@
       <option value="{{name}}" {{#if selected}}selected{{/if}}>{{name}}</option>
     {{/each}}
   </select>
+
+  <label class="checkbox-label">
+    <input type="checkbox" name="onView" value="1" {{#if onlyOnView}}checked{{/if}}>
+    Currently on view at the museum
+  </label>
+
   <button type="submit">Browse</button>
 </form>
 
@@ -18,11 +24,11 @@
 
 {{#if selectedStyle}}
   {{#if countText}}
-    <p class="result-count">{{countText}} in {{selectedStyle}}</p>
+    <p class="result-count">{{countText}} in {{selectedStyle}}{{#if onlyOnView}} currently on view{{/if}}.</p>
   {{/if}}
 
   {{#if noResults}}
-    <p>No artworks were found for {{selectedStyle}}.</p>
+    <p>No artworks were found for {{selectedStyle}}{{#if onlyOnView}} currently on view{{/if}}.</p>
   {{/if}}
 
   {{#if artworks.length}}
