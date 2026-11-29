@@ -535,7 +535,7 @@ app.get('/styles', async (req, res) => {
   }
 
   try {
-    // Filter specifically on the Artwork's style_title field in Elasticsearch.
+    // Filter specifically on the Artwork's style_title
     const params = new URLSearchParams({
       q: selectedStyle,
       'query[match_phrase][style_title]': selectedStyle,
