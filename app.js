@@ -29,7 +29,6 @@ app.set('views', path.join(__dirname, 'views'));
 app.set('view engine', 'hbs');
 
 // parse application/json
-app.use(express.json());
 
 // For parsing application/x-www-form-urlencoded
 app.use(express.urlencoded({ extended: true }));
@@ -496,6 +495,104 @@ app.post('/collection/:id/delete', async (req, res, next) => {
     next(error);
   }
 });
+//Explore by Style Page
+// Curated art movements available on the Explore by Style page.
+const ART_STYLES = [
+  'Impressionism',
+  'Surrealism',
+  'Cubism',
+  'Modernism',
+  'Realism',
+  'Pop Art',
+  'Abstract Expressionism',
+  'Renaissance',
+  'Baroque',
+  'Romanticism',
+];
+
+// Explore by Style: browse artworks matching a selected artistic movement.
+// Example: /styles?style=Impressionism
+app.get('/styles', async (req, res) => {
+  const rawStyle = typeof req.query.style === 'string' ? req.query.style.trim() : '';
+
+  // Only allow styles from our curated list so invalid query strings are ignored safely.
+  const selectedStyle = ART_STYLES.find(
+    (s) => s.toLowerCase() === rawStyle.toLowerCase()
+  ) || '';
+
+  // Build dropdown/button options with a flag so Handlebars knows which one is active.
+  const styleOptions = ART_STYLES.map((name) => ({
+    name,
+    selected: name === selectedStyle
+  }));
+
+  // No style chosen yet: render the page with style choices and no API call.
+  if (!selectedStyle) {
+    return res.render('styles', {
+      title: 'Explore by Style',
+      styleOptions
+    });
+  }
+
+  try {
+    // Filter specifically on the Artwork's style_title field in Elasticsearch.
+    const params = new URLSearchParams({
+      q: selectedStyle,
+      'query[match_phrase][style_title]': selectedStyle,
+      limit: RESULTS_PER_PAGE,
+      fields: SEARCH_FIELDS
+    });
+
+    const response = await fetch(`${API_BASE}/artworks/search?${params}`, {
+      headers: API_HEADERS,
+      signal: AbortSignal.timeout(10000)
+    });
+
+    if (!response.ok) {
+      throw new Error(`Art Institute API answered with status ${response.status}`);
+    }
+
+    const result = await response.json();
+    rememberImageBase(result);
+
+    const artworks = result.data.map((artwork) => ({
+      id: artwork.id,
+      title: artwork.title,
+      artist: artwork.artist_title || 'Artist unknown',
+      date: artwork.date_display,
+      imageUrl: buildImageUrl(artwork.image_id, 400),
+      altText: (artwork.thumbnail && artwork.thumbnail.alt_text) || artwork.title
+    }));
+
+    const total = result.pagination ? result.pagination.total : null;
+    let countText = '';
+    if (Number.isInteger(total) && total > artworks.length) {
+      countText = `Showing ${artworks.length} of ${total.toLocaleString('en-US')} works`;
+    } else if (artworks.length === 1) {
+      countText = '1 work found';
+    } else if (artworks.length > 1) {
+      countText = `${artworks.length} works found`;
+    }
+
+    res.render('styles', {
+      title: `Style: ${selectedStyle}`,
+      selectedStyle,
+      styleOptions,
+      artworks,
+      countText,
+      noResults: artworks.length === 0
+    });
+  } catch (error) {
+    console.error('Style search failed:', error.message);
+    res.status(502).render('styles', {
+      title: 'Explore by Style',
+      selectedStyle,
+      styleOptions,
+      apiError: true
+    });
+  }
+});
+
 
 /* ---------- Route map (planned) ----------
    Kernel
