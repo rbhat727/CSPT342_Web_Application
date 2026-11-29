@@ -1,0 +1,41 @@
+<h1>Explore by Style</h1>
+<p>Choose an art movement to browse matching works from the Art Institute of Chicago's collection.</p>
+
+<form action="/styles" method="get" class="search-form">
+  <label for="style-select">Filter by Style</label>
+  <select id="style-select" name="style">
+    <option value="">-- Select a Style --</option>
+    {{#each styleOptions}}
+      <option value="{{name}}" {{#if selected}}selected{{/if}}>{{name}}</option>
+    {{/each}}
+  </select>
+  <button type="submit">Browse</button>
+</form>
+
+{{#if apiError}}
+  <p role="alert">The museum is not responding right now. Please try again in a moment.</p>
+{{/if}}
+
+{{#if selectedStyle}}
+  {{#if countText}}
+    <p class="result-count">{{countText}} in {{selectedStyle}}</p>
+  {{/if}}
+
+  {{#if noResults}}
+    <p>No artworks were found for {{selectedStyle}}.</p>
+  {{/if}}
+
+  {{#if artworks.length}}
+    <ul class="results">
+      {{#each artworks}}
+        <li class="result">
+          <a href="/artwork/{{id}}">
+            <img src="{{imageUrl}}" alt="{{altText}}" width="400" loading="lazy">
+            <span class="result-title">{{title}}</span>
+          </a>
+          <p class="result-meta">{{artist}}{{#if date}}, {{date}}{{/if}}</p>
+        </li>
+      {{/each}}
+    </ul>
+  {{/if}}
+{{/if}}
