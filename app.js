@@ -474,6 +474,29 @@ app.post('/collection/:id/edit', async (req, res, next) => {
   }
 });
 
+app.post('/collection/:id/delete', async (req, res, next) => {
+  try {
+    const id = req.params.id;
+
+    if (!/^\d+$/.test(id)) {
+      return renderNotFound(res);
+    }
+
+    // Check that the note exists before deleting it.
+    const note = await db.getNoteById(id);
+
+    if (!note) {
+      return renderNotFound(res);
+    }
+
+    await db.deleteNote(id);
+
+    res.redirect('/collection');
+  } catch (error) {
+    next(error);
+  }
+});
+
 /* ---------- Route map (planned) ----------
    Kernel
      GET  /search                 search the Art Institute API, show results (built)

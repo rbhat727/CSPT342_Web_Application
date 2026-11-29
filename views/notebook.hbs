@@ -14,6 +14,9 @@
       <p class="note-actions">
         <a href="/collection/{{this.id}}/edit">Edit note</a>
       </p>
+      <form action="/collection/{{this.id}}/delete" method="POST">
+        <button type="submit">Delete note</button>
+      </form>
     </div>
   </li>
   {{/each}}
