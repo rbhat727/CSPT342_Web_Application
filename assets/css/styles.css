@@ -225,3 +225,17 @@ nav ul {
 	border: 1px solid #cccccc;
 	font-size: 0.9rem;
 }
+
+/* Search by Style */
+.search-form .checkbox-label {
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
+	flex-basis: 100%;
+	font-weight: 400;
+}
+
+.search-form .checkbox-label input[type="checkbox"] {
+	flex: 0 0 auto;
+	width: auto;
+}
