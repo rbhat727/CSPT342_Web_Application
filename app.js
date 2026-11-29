@@ -504,10 +504,11 @@ const ART_STYLES = [
   'Modernism',
   'Realism',
   'Pop Art',
-  'Abstract Expressionism',
+  'Abstract',
   'Renaissance',
   'Baroque',
-  'Romanticism',
+  '19th Century',
+  'Roman'
 ];
 
 // Explore by Style: browse artworks matching a selected artistic movement.
