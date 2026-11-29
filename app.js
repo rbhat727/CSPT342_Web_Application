@@ -398,6 +398,81 @@ app.post('/collection', async (req, res, next) => {
   }
 });
 
+app.get('/collection/:id/edit', async (req, res, next) => {
+  try {
+    const id = req.params.id;
+
+    if (!/^\d+$/.test(id)) {
+      return renderNotFound(res);
+    }
+
+    const note = await db.getNoteById(id);
+
+    if (!note) {
+      return renderNotFound(res);
+    }
+
+    res.render('edit-note', {
+      title: 'Edit note',
+      noteId: note.id,
+      artworkTitle: note.title,
+      noteText: note.note,
+      rating: note.rating == null ? '' : String(note.rating)
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+app.post('/collection/:id/edit', async (req, res, next) => {
+  try {
+    const id = req.params.id;
+
+    if (!/^\d+$/.test(id)) {
+      return renderNotFound(res);
+    }
+
+    // Make sure this note exists.
+    const existingNote = await db.getNoteById(id);
+
+    if (!existingNote) {
+      return renderNotFound(res);
+    }
+
+    // Validate the note text.
+    const note =
+      typeof req.body.note === 'string'
+        ? req.body.note.trim().slice(0, 1000)
+        : '';
+
+    if (!note) {
+      return res.status(400).send('Please enter a note.');
+    }
+
+    // Validate the optional rating.
+    const ratingText =
+      typeof req.body.rating === 'string'
+        ? req.body.rating.trim()
+        : '';
+
+    let rating = null;
+
+    if (ratingText !== '') {
+      rating = Number(ratingText);
+
+      if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+        return res.status(400).send('Rating must be a whole number from 1 to 5.');
+      }
+    }
+
+    // Update the note in SQLite.
+    await db.updateNote(id, note, rating);
+
+    res.redirect('/collection');
+  } catch (error) {
+    next(error);
+  }
+});
 
 /* ---------- Route map (planned) ----------
    Kernel
