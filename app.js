@@ -29,6 +29,7 @@ app.set("views", path.join(__dirname, "views"));
 app.set("view engine", "hbs");
 
 // parse application/json
+app.use(express.json());
 
 // For parsing application/x-www-form-urlencoded
 app.use(express.urlencoded({ extended: true }));
