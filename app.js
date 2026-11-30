@@ -620,23 +620,19 @@ app.get("/styles", async (req, res) => {
 	}
 });
 
-/* ---------- Route map (planned) ----------
-   Kernel
-     GET  /search                 search the Art Institute API, show results (built)
-     GET  /collection             My Notebook: list saved notes (built)
-   Module A
-     GET  /artwork/:id            one artwork from the API (built)
-   Module B
-     GET  /api/artworks/:id       return one artwork's API data as JSON (built)
-   Module C
-     POST /collection             save a note (uses db.createNote);
-                                  also adds the Save form to the artwork page
-   Module D
+/* ---------- Route map ----------
+   Every route listed here is built.
+     GET  /                       Home page, with a featured artwork
+     GET  /search                 search the Art Institute API, show results
+     GET  /artwork/:id            one artwork from the API, with the Save form
+     GET  /api/artworks/:id       return one artwork's API data as JSON
+     GET  /collection             My Notebook: list saved notes (uses db.getAllNotes)
+     POST /collection             save a note (uses db.createNote)
      GET  /collection/:id/edit    edit form for one note (uses db.getNoteById)
      POST /collection/:id/edit    update the note (uses db.updateNote)
-   Module E
      POST /collection/:id/delete  delete the note (uses db.deleteNote)
-   Add each route above the "Page not found" section. */
+     GET  /styles                 Explore by Style: browse works in one movement
+   Add any new route above the "Page not found" section. */
 
 /* ---------- Page not found ---------- */
 

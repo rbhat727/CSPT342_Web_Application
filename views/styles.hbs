@@ -3,7 +3,7 @@
 
 <form action="/styles" method="get" class="search-form">
   <label for="style-select">Filter by Style</label>
-  <select id="style-select" name="style">
+  <select id="style-select" name="style" required>
     <option value="">-- Select a Style --</option>
     {{#each styleOptions}}
       <option value="{{name}}" {{#if selected}}selected{{/if}}>{{name}}</option>
@@ -40,6 +40,7 @@
             <span class="result-title">{{title}}</span>
           </a>
           <p class="result-meta">{{artist}}{{#if date}}, {{date}}{{/if}}</p>
+        {{#if galleryText}}<p class="result-meta">{{galleryText}}</p>{{/if}}
         </li>
       {{/each}}
     </ul>

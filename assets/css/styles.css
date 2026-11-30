@@ -239,3 +239,46 @@ nav ul {
 	flex: 0 0 auto;
 	width: auto;
 }
+
+/* Home links, the Save form and each note's actions */
+.actions {
+	padding-left: 1.25rem;
+	line-height: 1.8;
+}
+
+.save-note {
+	margin-top: 2rem;
+	padding-top: 1rem;
+	border-top: 1px solid #cccccc;
+}
+
+.save-note label {
+	display: block;
+	margin-top: 0.75rem;
+	font-weight: 600;
+}
+
+.save-note textarea {
+	display: block;
+	width: 100%;
+	max-width: 40rem;
+	min-height: 6rem;
+	padding: 0.5rem;
+	font: inherit;
+}
+
+.save-note select {
+	padding: 0.5rem;
+	font-size: 1rem;
+}
+
+.save-note button {
+	display: block;
+	margin-top: 1rem;
+	padding: 0.5rem 1rem;
+	font-size: 1rem;
+}
+
+.note-actions {
+	margin: 0.5rem 0;
+}
