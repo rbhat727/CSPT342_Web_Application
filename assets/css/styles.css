@@ -168,6 +168,7 @@ nav ul {
 
 .note-text {
 	margin: 0.5rem 0;
+	white-space: pre-line;
 }
 
 /* ---------- Search result count ---------- */
@@ -281,4 +282,15 @@ nav ul {
 
 .note-actions {
 	margin: 0.5rem 0;
+}
+
+/* Keyboard focus: the same visible outline on every control, not only links */
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+pre:focus-visible {
+	outline: 3px solid #0b4f8a;
+	outline-offset: 2px;
 }

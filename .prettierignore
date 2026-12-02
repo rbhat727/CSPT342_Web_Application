@@ -1,0 +1,8 @@
+# Handlebars templates: the formatter removes <!DOCTYPE html> from them.
+views/
+# Files kept as they are
+README.md
+package.json
+package-lock.json
+database.js
+reset-db.js

@@ -34,6 +34,15 @@ app.use(express.json());
 // For parsing application/x-www-form-urlencoded
 app.use(express.urlencoded({ extended: true }));
 
+// A form request can arrive with nothing in it. Give the routes an empty
+// object to read in that case, so they answer with their own messages.
+app.use((req, res, next) => {
+	if (req.body === undefined) {
+		req.body = {};
+	}
+	next();
+});
+
 // When a route answers with JSON, indent it so that people can read it.
 app.set("json spaces", 2);
 
