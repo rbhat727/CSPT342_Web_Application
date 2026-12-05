@@ -1,30 +1,36 @@
 <!DOCTYPE html>
 <html lang="en">
 	<head>
-		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<meta name="description" content="Search the Art Institute of Chicago's collection and keep your own notes on the artworks you like. A student project.">
 		<!-- The museum's image server refuses requests that name another site as
        their origin. This tells the browser not to send that information. -->
-		<meta name="referrer" content="no-referrer" />
+		<meta name="referrer" content="no-referrer">
 		<title>{{title}} | The Art Institute of Chicago Gallery Notebook</title>
-		<link rel="stylesheet" href="/css/styles.css" />
+		<link rel="icon" href="/favicon.ico" sizes="32x32">
+		<link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
+		<link rel="stylesheet" href="/css/styles.css">
 	</head>
 	<body>
 		<a class="skip-link" href="#main">Skip to main content</a>
 
 		<header class="site-header">
-			<p class="site-name">The Art Institute of Chicago Gallery Notebook</p>
+			<div class="site-name"><a href="/">The Art Institute of Chicago Gallery Notebook</a></div>
 			<nav aria-label="Main">
 				<ul>
-					<li><a href="/">Home</a></li>
-					<li><a href="/search">Search</a></li>
-					<li><a href="/styles">Explore by Style</a></li>
-					<li><a href="/collection">My Notebook</a></li>
+					<li><a href="/"{{#if nav.home}} aria-current="page"{{/if}}>Home</a></li>
+					<li><a href="/search"{{#if nav.search}} aria-current="page"{{/if}}>Search</a></li>
+					<li><a href="/styles"{{#if nav.styles}} aria-current="page"{{/if}}>Explore by Style</a></li>
+					<li><a href="/collection"{{#if nav.notebook}} aria-current="page"{{/if}}{{#if nav.notebookSection}} aria-current="true"{{/if}}>My Notebook</a></li>
 				</ul>
 			</nav>
 		</header>
 
 		<main id="main">
+			{{#if notice}}
+			<p class="notice notice-success" role="status">{{notice}}</p>
+			{{/if}}
 			{{{body}}}
 		</main>
 

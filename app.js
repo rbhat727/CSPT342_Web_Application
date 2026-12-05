@@ -43,6 +43,20 @@ app.use((req, res, next) => {
 	next();
 });
 
+// Tell the layout which menu item belongs to the page being shown, so the
+// menu can mark it. "notebookSection" covers pages inside My Notebook, such
+// as the edit form.
+app.use((req, res, next) => {
+	res.locals.nav = {
+		home: req.path === "/",
+		search: req.path === "/search",
+		styles: req.path === "/styles",
+		notebook: req.path === "/collection",
+		notebookSection: req.path.startsWith("/collection/"),
+	};
+	next();
+});
+
 // When a route answers with JSON, indent it so that people can read it.
 app.set("json spaces", 2);
 
@@ -155,6 +169,24 @@ async function fetchArtwork(id) {
 	return result.data;
 }
 
+// Short confirmations shown on My Notebook after a note is saved, changed or
+// deleted. The word arrives in the address, for example
+// /collection?status=saved
+const NOTICES = {
+	saved: "Note saved.",
+	updated: "Note updated.",
+	deleted: "Note deleted.",
+};
+
+// Look up the confirmation for the word in the address. Anything that is not
+// one of the three words above gives no message.
+function noticeFor(status) {
+	if (typeof status === "string" && Object.hasOwn(NOTICES, status)) {
+		return NOTICES[status];
+	}
+	return undefined;
+}
+
 // Show the "Page not found" page. Used by several routes.
 function renderNotFound(res) {
 	res.status(404).render("404", { title: "Page not found" });
@@ -241,7 +273,7 @@ app.get("/search", async (req, res) => {
 		console.error("Search failed:", error.message);
 		res
 			.status(502)
-			.render("search", { title: "Search", query, apiError: true });
+			.render("search", { title: "Error: Search", query, apiError: true });
 	}
 });
 
@@ -261,9 +293,10 @@ app.get("/artwork/:id", async (req, res) => {
 	} catch (error) {
 		// The API was unreachable, too slow, or returned an error.
 		console.error("Artwork lookup failed:", error.message);
-		return res
-			.status(502)
-			.render("artwork", { title: "Artwork unavailable", apiError: true });
+		return res.status(502).render("artwork", {
+			title: "Error: Artwork unavailable",
+			apiError: true,
+		});
 	}
 
 	// The museum has no artwork with this id.
@@ -355,7 +388,11 @@ app.get("/collection", async (req, res) => {
 		altText: `${row.title}, ${row.artist || "artist unknown"}`,
 	}));
 
-	res.render("notebook", { title: "My Notebook", notes });
+	res.render("notebook", {
+		title: "My Notebook",
+		notes,
+		notice: noticeFor(req.query.status),
+	});
 });
 
 /* ---------- Module C: Save a note ---------- */
@@ -409,7 +446,7 @@ app.post("/collection", async (req, res, next) => {
 		});
 
 		// Show the updated notebook.
-		res.redirect("/collection");
+		res.redirect("/collection?status=saved");
 	} catch (error) {
 		next(error);
 	}
@@ -485,7 +522,7 @@ app.post("/collection/:id/edit", async (req, res, next) => {
 		// Update the note in SQLite.
 		await db.updateNote(id, note, rating);
 
-		res.redirect("/collection");
+		res.redirect("/collection?status=updated");
 	} catch (error) {
 		next(error);
 	}
@@ -508,7 +545,7 @@ app.post("/collection/:id/delete", async (req, res, next) => {
 
 		await db.deleteNote(id);
 
-		res.redirect("/collection");
+		res.redirect("/collection?status=deleted");
 	} catch (error) {
 		next(error);
 	}
@@ -620,7 +657,7 @@ app.get("/styles", async (req, res) => {
 	} catch (error) {
 		console.error("Style search failed:", error.message);
 		res.status(502).render("styles", {
-			title: "Explore by Style",
+			title: "Error: Explore by Style",
 			selectedStyle,
 			onlyOnView,
 			styleOptions,
@@ -665,7 +702,7 @@ app.use((err, req, res, next) => {
 
 	res
 		.status(err.status || 500)
-		.render("error", { title: "Something went wrong" });
+		.render("error", { title: "Error: Something went wrong" });
 });
 
 /* ---------- Start the server ---------- */

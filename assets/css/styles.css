@@ -132,9 +132,11 @@ main {
 }
 
 .site-name {
-	margin: 0 0 0.25rem;
-	font-size: 1.125rem;
+	margin: 0 0 0.5rem;
+	font-size: clamp(1.375rem, 1.1rem + 1.2vw, 1.875rem);
 	font-weight: 700;
+	line-height: 1.2;
+	letter-spacing: -0.01em;
 }
 
 .site-name a {
@@ -172,8 +174,9 @@ nav a:hover {
 	border-bottom-color: #6b6b6b;
 }
 
-/* The page the reader is on: marked by weight and a bar, not by colour. */
-nav a[aria-current="page"] {
+/* The page the reader is on, or the section it belongs to: marked by weight
+   and a bar, not by colour. */
+nav a[aria-current] {
 	font-weight: 700;
 	border-bottom-color: #000000;
 }
