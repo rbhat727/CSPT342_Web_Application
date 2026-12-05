@@ -1,5 +1,9 @@
 # The Art Institute of Chicago Gallery Notebook
 
+**Live site:** https://gallery-notebook-b73d75302f22.herokuapp.com/
+
+The site is hosted on Heroku. Notes saved on the live site reset whenever the app restarts.
+
 ## Team
 
 **Team name:** Chicago Art Scribers
