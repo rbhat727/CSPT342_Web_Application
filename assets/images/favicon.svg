@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+	<title>Gallery Notebook</title>
+	<rect width="32" height="32" fill="#ffffff"/>
+	<rect x="5" y="4" width="22" height="13" fill="#000000"/>
+	<path d="M5 21.5h22M5 25.5h22M5 29.5h14" stroke="#0b4f8a" stroke-width="1.5"/>
+</svg>

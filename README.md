@@ -81,7 +81,7 @@ Use `npm run dev` while developing. It restarts the server when a JavaScript fil
 | GET | `/artwork/:id` | Shows one artwork, with the form for saving a note | Artwork id in the address | Art Institute API |
 | GET | `/api/artworks/:id` | Returns one artwork's museum record as JSON | Artwork id in the address | Art Institute API |
 | GET | `/styles` | Shows works in one art movement | `style` and `onView` in the address | Art Institute API |
-| GET | `/collection` | My Notebook: lists every saved note | None | `getAllNotes` (Retrieve) |
+| GET | `/collection` | My Notebook: lists every saved note | Optional `status` in the address, added by the site after a note is saved, changed or deleted | `getAllNotes` (Retrieve) |
 | POST | `/collection` | Saves a note about an artwork | Form fields `artworkId`, `note`, `rating` | Art Institute API, `createNote` (Create) |
 | GET | `/collection/:id/edit` | Shows the form for editing one note | Note id in the address | `getNoteById` (Retrieve) |
 | POST | `/collection/:id/edit` | Updates a note | Note id in the address; form fields `note`, `rating` | `updateNote` (Update) |
