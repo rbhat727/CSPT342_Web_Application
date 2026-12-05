@@ -37,6 +37,7 @@ Our target audience is museum visitors who want their trips to the Art Institute
 | Artwork Detail | `/artwork/:id` | View a large image of one work with its artist, date, medium, and credit line; save the work to My Notebook with a personal note and an optional rating from 1 to 5 |
 | My Notebook | `/collection` | See every saved work with its note, its rating, and the date it was saved; open any work's detail page; edit or remove an entry |
 | Edit Entry | `/collection/:id/edit` | Change the note or rating on a saved work, or cancel and return to My Notebook |
+| Help | `/help` | Read how to find artworks and keep notes, what to expect from saved notes on the live site, and how to use the site with a keyboard |
 
 ## Application Goals
 
@@ -81,6 +82,7 @@ Use `npm run dev` while developing. It restarts the server when a JavaScript fil
 | GET | `/artwork/:id` | Shows one artwork, with the form for saving a note | Artwork id in the address | Art Institute API |
 | GET | `/api/artworks/:id` | Returns one artwork's museum record as JSON | Artwork id in the address | Art Institute API |
 | GET | `/styles` | Shows works in one art movement | `style` and `onView` in the address | Art Institute API |
+| GET | `/help` | Explains how to use the site | None | |
 | GET | `/collection` | My Notebook: lists every saved note | Optional `status` in the address, added by the site after a note is saved, changed or deleted | `getAllNotes` (Retrieve) |
 | POST | `/collection` | Saves a note about an artwork | Form fields `artworkId`, `note`, `rating` | Art Institute API, `createNote` (Create) |
 | GET | `/collection/:id/edit` | Shows the form for editing one note | Note id in the address | `getNoteById` (Retrieve) |
