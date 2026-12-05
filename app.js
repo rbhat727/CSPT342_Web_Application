@@ -45,15 +45,17 @@ app.use((req, res, next) => {
 
 // Tell the layout which menu item belongs to the page being shown, so the
 // menu can mark it. "notebookSection" covers pages inside My Notebook, such
-// as the edit form.
+// as the edit form. An address works with or without a final slash, so the
+// slash is set aside before comparing.
 app.use((req, res, next) => {
+	const page = req.path.replace(/\/+$/, "") || "/";
 	res.locals.nav = {
-		home: req.path === "/",
-		search: req.path === "/search",
-		styles: req.path === "/styles",
-		notebook: req.path === "/collection",
-		notebookSection: req.path.startsWith("/collection/"),
-		help: req.path === "/help",
+		home: page === "/",
+		search: page === "/search",
+		styles: page === "/styles",
+		notebook: page === "/collection",
+		notebookSection: page.startsWith("/collection/"),
+		help: page === "/help",
 	};
 	next();
 });
