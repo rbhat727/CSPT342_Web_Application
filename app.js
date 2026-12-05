@@ -53,6 +53,7 @@ app.use((req, res, next) => {
 		styles: req.path === "/styles",
 		notebook: req.path === "/collection",
 		notebookSection: req.path.startsWith("/collection/"),
+		help: req.path === "/help",
 	};
 	next();
 });
@@ -197,6 +198,11 @@ function renderNotFound(res) {
 // Home page
 app.get("/", (req, res) => {
 	res.render("home", { title: "Home" });
+});
+
+// Help: how to use the site, and what to expect from it.
+app.get("/help", (req, res) => {
+	res.render("help", { title: "Help" });
 });
 
 // Search the museum's collection.
@@ -678,6 +684,7 @@ app.get("/styles", async (req, res) => {
      POST /collection/:id/edit    update the note (uses db.updateNote)
      POST /collection/:id/delete  delete the note (uses db.deleteNote)
      GET  /styles                 Explore by Style: browse works in one movement
+     GET  /help                   Help: how to use the site
    Add any new route above the "Page not found" section. */
 
 /* ---------- Page not found ---------- */
