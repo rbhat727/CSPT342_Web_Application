@@ -8,7 +8,7 @@ The site is hosted on Heroku. Notes saved on the live site reset whenever the ap
 
 **Team name:** Chicago Art Scribers
 
-**Members:** Daniel R., Yvonne Flores-Garcia, Riddik Bhat
+**Members:** Yvonne Flores-Garcia, Riddik Bhat, Daniel Runty
 
 ## Application Name
 The Art Institute of Chicago Gallery Notebook
@@ -37,7 +37,7 @@ Our target audience is museum visitors who want their trips to the Art Institute
 | Artwork Detail | `/artwork/:id` | View a large image of one work with its artist, date, medium, and credit line; save the work to My Notebook with a personal note and an optional rating from 1 to 5 |
 | My Notebook | `/collection` | See every saved work with its note, its rating, and the date it was saved; open any work's detail page; edit or remove an entry |
 | Edit Entry | `/collection/:id/edit` | Change the note or rating on a saved work, or cancel and return to My Notebook |
-| Help | `/help` | Read how to find artworks and keep notes, what to expect from saved notes on the live site, and how to use the site with a keyboard |
+| Help | `/help` | Read how to find artwork and keep notes, what to expect from saved notes on the live site, and how to use the site with a keyboard |
 
 ## Application Goals
 
@@ -300,7 +300,7 @@ The `hbs` package wraps every page in `views/layout.hbs` automatically.
 When a route renders a page, pass named values only, for example `res.render('edit-note', { noteText: req.body.note })`. Never pass `req.body` or `req.query` whole.
 
 ### Database
-Saved notes live in `notebook.db`, a SQLite file in the project folder. The app creates the `notes` table at startup if it is missing.
+Saved notes reside in `notebook.db`, a SQLite file in the project folder. The app creates the `notes` table at startup if it is missing.
 
 - `npm run reset-db` removes every note and restores three sample notes.
 - Saving, editing or deleting a note while testing changes `notebook.db`, so Git lists it as modified. Run `git restore notebook.db` to discard those test changes before committing other work.
