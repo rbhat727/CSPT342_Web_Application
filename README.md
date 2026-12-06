@@ -276,7 +276,7 @@ Use `npm run dev` while developing. It restarts the server when a JavaScript fil
 | GET | `/styles` | Shows works in one art movement | `style` and `onView` in the address | Art Institute API |
 | GET | `/help` | Explains how to use the site | None | |
 | GET | `/collection` | My Notebook: lists every saved note | Optional `status` in the address, added by the site after a note is saved, changed or deleted | `getAllNotes` (Retrieve) |
-| POST | `/collection` | Saves a note about an artwork | Form fields `artworkId`, `note`, `rating` | Art Institute API, `createNote` (Create) |
+| POST | `/collection` | Saves a note about an artwork. If the note fails a check, shows the form again with a message and the note kept | Form fields `artworkId`, `note`, `rating` | Art Institute API, `createNote` (Create) |
 | GET | `/collection/:id/edit` | Shows the form for editing one note | Note id in the address | `getNoteById` (Retrieve) |
 | POST | `/collection/:id/edit` | Updates a note | Note id in the address; form fields `note`, `rating` | `updateNote` (Update) |
 | POST | `/collection/:id/delete` | Deletes a note | Note id in the address | `deleteNote` (Delete) |
@@ -292,6 +292,7 @@ The artwork page shows the JSON from `/api/artworks/:id` in its "Museum data for
 | `reset-db.js` | Restores the database to three sample notes |
 | `views/layout.hbs` | Shared page frame: head, navigation and footer |
 | `views/` | One template per page, holding only that page's content |
+| `views/partials/` | Pieces shared by several pages: the note fields used by every note form |
 | `assets/` | Static files: the site icon, and the folders `css/` and `images/` |
 
 The `hbs` package wraps every page in `views/layout.hbs` automatically.
