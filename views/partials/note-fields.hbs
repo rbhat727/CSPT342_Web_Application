@@ -1,0 +1,27 @@
+{{! The two fields of a note form: the note itself and an optional rating.
+    Shared by every form that saves a note, so they all look and behave alike.
+    Reads "form" from the page: the text typed so far, the rating choices,
+    and a message for any field that failed its check. }}
+<label for="note">Your note</label>
+{{#if form.noteError}}
+<textarea id="note" name="note" maxlength="1000" required aria-invalid="true" aria-describedby="note-error note-help"
+  autofocus>{{form.note}}</textarea>
+<p class="form-error" id="note-error">Error: {{form.noteError}}</p>
+{{else}}
+<textarea id="note" name="note" maxlength="1000" required aria-describedby="note-help">{{form.note}}</textarea>
+{{/if}}
+<p class="form-help" id="note-help">Up to 1,000 characters.</p>
+
+<label for="rating">Rating (optional)</label>
+{{#if form.ratingError}}
+<select id="rating" name="rating" aria-invalid="true" aria-describedby="rating-error"{{#if form.focusRating}} autofocus{{/if}}>
+{{else}}
+<select id="rating" name="rating">
+{{/if}}
+  {{#each form.ratingOptions}}
+  <option value="{{value}}"{{#if selected}} selected{{/if}}>{{label}}</option>
+  {{/each}}
+</select>
+{{#if form.ratingError}}
+<p class="form-error" id="rating-error">Error: {{form.ratingError}}</p>
+{{/if}}

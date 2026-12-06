@@ -47,21 +47,17 @@
   <section class="save-note" aria-labelledby="save-note-heading">
     <h2 id="save-note-heading">Save a note</h2>
 
+    {{#if form.hasErrors}}
+    <p role="alert">Your note was not saved. Please correct what is marked "Error" below.</p>
+    {{/if}}
+
     <form class="form-stack" action="/collection" method="POST">
       <input type="hidden" name="artworkId" value="{{artwork.id}}">
 
-      <label for="note">Your note</label>
-      <textarea id="note" name="note" maxlength="1000" required></textarea>
-
-      <label for="rating">Rating (optional)</label>
-      <select id="rating" name="rating">
-        <option value="">No rating</option>
-        <option value="1">1 star</option>
-        <option value="2">2 stars</option>
-        <option value="3">3 stars</option>
-        <option value="4">4 stars</option>
-        <option value="5">5 stars</option>
-      </select>
+{{! The next line stays at the left edge on purpose. Handlebars adds the
+    indentation of an included piece to every line it produces, which would
+    push spaces into a note of more than one line. }}
+{{> note-fields}}
 
       <button type="submit">Save to My Notebook</button>
     </form>

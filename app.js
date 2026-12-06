@@ -1,8 +1,10 @@
 // The Art Institute of Chicago Gallery Notebook
 // Main application file: configuration, middleware and routes.
 
+const fs = require("fs");
 const path = require("path");
 const express = require("express");
+const hbs = require("hbs");
 
 // Our own database functions (see database.js).
 const db = require("./database");
@@ -28,6 +30,18 @@ app.use(express.static(path.join(__dirname, "assets")));
 app.set("views", path.join(__dirname, "views"));
 app.set("view engine", "hbs");
 
+// A partial is a piece of a page kept in its own file so that several pages
+// can share it. The note fields are written once, in
+// views/partials/note-fields.hbs, and a page includes them with
+// {{> note-fields}}.
+hbs.registerPartial(
+	"note-fields",
+	fs.readFileSync(
+		path.join(__dirname, "views", "partials", "note-fields.hbs"),
+		"utf8",
+	),
+);
+
 // parse application/json
 app.use(express.json());
 
@@ -46,14 +60,16 @@ app.use((req, res, next) => {
 // Tell the layout which menu item belongs to the page being shown, so the
 // menu can mark it. "notebookSection" covers pages inside My Notebook, such
 // as the edit form. An address works with or without a final slash, so the
-// slash is set aside before comparing.
+// slash is set aside before comparing. The Save form also sends its note to
+// /collection, and the page that comes back from it is not My Notebook, so
+// that item is marked only when the page was asked for in the ordinary way.
 app.use((req, res, next) => {
 	const page = req.path.replace(/\/+$/, "") || "/";
 	res.locals.nav = {
 		home: page === "/",
 		search: page === "/search",
 		styles: page === "/styles",
-		notebook: page === "/collection",
+		notebook: page === "/collection" && req.method === "GET",
 		notebookSection: page.startsWith("/collection/"),
 		help: page === "/help",
 	};
@@ -91,6 +107,9 @@ const DETAIL_IMAGE_WIDTH = 843;
 
 // Longest search we accept. The search box has the same limit.
 const MAX_QUERY_LENGTH = 100;
+
+// Longest note we accept. The note boxes have the same limit.
+const MAX_NOTE_LENGTH = 1000;
 
 // Base address for artwork images. Every API response includes the current
 // value, so we update this whenever we hear from the API.
@@ -188,6 +207,106 @@ function noticeFor(status) {
 		return NOTICES[status];
 	}
 	return undefined;
+}
+
+// Prepare one artwork from the museum for the artwork page. Used when the
+// page is first shown and when the Save form comes back with a mistake.
+function artworkForPage(artwork) {
+	// Telling the browser the image's size in advance stops the page from
+	// jumping when the image arrives.
+	const imageSize = detailImageSize(artwork);
+	const original = artwork.thumbnail || {};
+
+	// Where the work is in the building, if it is on display.
+	let onViewText = "Not currently on view";
+	if (artwork.is_on_view) {
+		onViewText = artwork.gallery_title
+			? `On view in ${artwork.gallery_title}`
+			: "On view";
+	}
+
+	return {
+		id: artwork.id,
+		title: artwork.title,
+		// The artist text can run over several lines (name, then nationality and dates).
+		artistLines: (artwork.artist_display || "Artist unknown").split("\n"),
+		date: artwork.date_display,
+		medium: artwork.medium_display,
+		creditLine: artwork.credit_line,
+		onViewText,
+		imageUrl: buildImageUrl(artwork.image_id, imageSize.width),
+		imageWidth: imageSize.width,
+		imageHeight: imageSize.height,
+		altText: original.alt_text || artwork.title,
+		museumUrl: `${MUSEUM_SITE}/artworks/${artwork.id}`,
+	};
+}
+
+// Check the note and the rating that arrive from a note form.
+// Gives back the tidied values and, for each field that failed its check,
+// a message to show beside that field. When "errors" is empty, all is well.
+function checkNoteForm(body) {
+	const errors = {};
+
+	// A browser sends each line break as two characters but counts it as one
+	// against the box's limit, so line breaks are made single before counting.
+	const note =
+		typeof body.note === "string"
+			? body.note.replace(/\r\n?/g, "\n").trim()
+			: "";
+
+	if (note === "") {
+		errors.note = "Write a note before saving.";
+	} else if (note.length > MAX_NOTE_LENGTH) {
+		errors.note = `This note has ${note.length} characters. Shorten it to ${MAX_NOTE_LENGTH} or fewer.`;
+	}
+
+	// The rating is optional: nothing chosen is stored as "not rated".
+	const ratingText = typeof body.rating === "string" ? body.rating.trim() : "";
+	let rating = null;
+
+	if (ratingText !== "") {
+		rating = Number(ratingText);
+
+		if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+			rating = null;
+			errors.rating = "Choose a rating from 1 to 5 stars, or No rating.";
+		}
+	}
+
+	return { note, rating, errors };
+}
+
+// The choices in the rating list, with the visitor's own choice marked so
+// that it is still selected when a form is shown again.
+function ratingOptions(selected) {
+	const labels = [
+		"No rating",
+		"1 star",
+		"2 stars",
+		"3 stars",
+		"4 stars",
+		"5 stars",
+	];
+	return labels.map((label, stars) => ({
+		value: stars === 0 ? "" : String(stars),
+		label,
+		selected: stars === (selected || 0),
+	}));
+}
+
+// What a note form shows: the text typed so far, the rating list, and any
+// messages. The first field with a mistake is the one that takes focus.
+function noteFormValues(checked) {
+	const errors = checked ? checked.errors : {};
+	return {
+		note: checked ? checked.note : "",
+		ratingOptions: ratingOptions(checked ? checked.rating : null),
+		noteError: errors.note,
+		ratingError: errors.rating,
+		hasErrors: Boolean(errors.note || errors.rating),
+		focusRating: Boolean(errors.rating && !errors.note),
+	};
 }
 
 // Show the "Page not found" page. Used by several routes.
@@ -312,36 +431,10 @@ app.get("/artwork/:id", async (req, res) => {
 		return renderNotFound(res);
 	}
 
-	// Telling the browser the image's size in advance stops the page from
-	// jumping when the image arrives.
-	const imageSize = detailImageSize(artwork);
-	const original = artwork.thumbnail || {};
-
-	// Where the work is in the building, if it is on display.
-	let onViewText = "Not currently on view";
-	if (artwork.is_on_view) {
-		onViewText = artwork.gallery_title
-			? `On view in ${artwork.gallery_title}`
-			: "On view";
-	}
-
 	res.render("artwork", {
 		title: artwork.title,
-		artwork: {
-			id: artwork.id,
-			title: artwork.title,
-			// The artist text can run over several lines (name, then nationality and dates).
-			artistLines: (artwork.artist_display || "Artist unknown").split("\n"),
-			date: artwork.date_display,
-			medium: artwork.medium_display,
-			creditLine: artwork.credit_line,
-			onViewText,
-			imageUrl: buildImageUrl(artwork.image_id, imageSize.width),
-			imageWidth: imageSize.width,
-			imageHeight: imageSize.height,
-			altText: original.alt_text || artwork.title,
-			museumUrl: `${MUSEUM_SITE}/artworks/${artwork.id}`,
-		},
+		artwork: artworkForPage(artwork),
+		form: noteFormValues(),
 	});
 });
 
@@ -404,43 +497,54 @@ app.get("/collection", async (req, res) => {
 });
 
 /* ---------- Module C: Save a note ---------- */
+// The Save form on an artwork page sends the note here (the CREATE part of
+// CRUD). A note that passes its checks is stored, and My Notebook opens with
+// a confirmation. Otherwise the visitor gets the form back with the note
+// still in it and a message beside the field that needs attention.
 app.post("/collection", async (req, res, next) => {
 	try {
-		// Read and validate the artwork ID from the form.
+		// Which artwork the note is for. The form carries the id in a hidden field.
 		const artworkId =
 			typeof req.body.artworkId === "string" ? req.body.artworkId.trim() : "";
 
-		// Read the note text.
-		const note =
-			typeof req.body.note === "string"
-				? req.body.note.trim().slice(0, 1000)
-				: "";
+		const checked = checkNoteForm(req.body);
 
-		// Rating is optional.
-		const ratingText =
-			typeof req.body.rating === "string" ? req.body.rating.trim() : "";
-
-		if (!isValidArtworkId(artworkId) || !note) {
-			return res.status(400).send("Please provide a valid artwork and a note.");
-		}
-
-		let rating = null;
-
-		if (ratingText !== "") {
-			rating = Number(ratingText);
-
-			if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
-				return res
-					.status(400)
-					.send("Rating must be a whole number from 1 to 5.");
-			}
+		// Without a usable artwork id there is no page to return to.
+		if (!isValidArtworkId(artworkId)) {
+			return res.status(400).render("note-not-saved", {
+				title: "Error: Note not saved",
+				noArtwork: true,
+				form: noteFormValues(checked),
+			});
 		}
 
 		// Get the artwork information from the museum, not from user input.
-		const artwork = await fetchArtwork(artworkId);
+		let artwork;
+		try {
+			artwork = await fetchArtwork(artworkId);
+		} catch (error) {
+			// The museum was unreachable, too slow, or returned an error. Keep
+			// the note on the page so the visitor can try again without retyping.
+			console.error("Artwork lookup failed while saving:", error.message);
+			return res.status(502).render("note-not-saved", {
+				title: "Error: Note not saved",
+				artworkId,
+				form: noteFormValues(checked),
+			});
+		}
 
+		// The museum has no artwork with this id.
 		if (!artwork) {
 			return renderNotFound(res);
+		}
+
+		// Something in the form needs correcting: show the artwork page again.
+		if (checked.errors.note || checked.errors.rating) {
+			return res.status(400).render("artwork", {
+				title: `Error: ${artwork.title}`,
+				artwork: artworkForPage(artwork),
+				form: noteFormValues(checked),
+			});
 		}
 
 		// Save the note using our existing database function.
@@ -449,8 +553,8 @@ app.post("/collection", async (req, res, next) => {
 			title: artwork.title,
 			artist: artwork.artist_title || "Artist unknown",
 			imageId: artwork.image_id || null,
-			note,
-			rating,
+			note: checked.note,
+			rating: checked.rating,
 		});
 
 		// Show the updated notebook.

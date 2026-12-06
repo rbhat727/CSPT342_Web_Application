@@ -1,0 +1,30 @@
+<h1>Note not saved</h1>
+
+{{#if noArtwork}}
+<p role="alert">This note is not attached to an artwork, so it could not be saved.</p>
+
+{{#if form.note}}
+<p>Here is what you wrote, in case you want to copy it:</p>
+
+<p class="note-text">{{form.note}}</p>
+{{/if}}
+
+<p><a href="/search">Search for the artwork</a>, then save the note from its page.</p>
+{{else}}
+<p role="alert">The museum isn't responding right now, so your note could not be saved.</p>
+
+<p>Your note is still here. Wait a moment, then try again.</p>
+
+<form class="form-stack" action="/collection" method="POST">
+  <input type="hidden" name="artworkId" value="{{artworkId}}">
+
+{{! The next line stays at the left edge on purpose. Handlebars adds the
+    indentation of an included piece to every line it produces, which would
+    push spaces into a note of more than one line. }}
+{{> note-fields}}
+
+  <button type="submit">Try saving again</button>
+</form>
+
+<p><a href="/artwork/{{artworkId}}">Return to the artwork</a></p>
+{{/if}}
