@@ -8,7 +8,7 @@ The site is hosted on Heroku. Notes saved on the live site reset whenever the ap
 
 **Team name:** Chicago Art Scribers
 
-**Members:** Yvonne Flores-Garcia, Riddik Bhat, Daniel Runty
+**Members:** Yvonne Flores-Garcia, Riddik Bhat, Daniel R.
 
 ## Application Name
 The Art Institute of Chicago Gallery Notebook
