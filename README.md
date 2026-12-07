@@ -117,7 +117,7 @@ The Heuristic column gives the number of the heuristic in the table that follows
 | 9 | All pages | The menu did not show which page was open | 1, 6 | | The open page is marked by heavier text and a bar, and by `aria-current` | Fixed `f989e43` |
 | 10 | Flows A, B, C | Nothing confirmed that a note had been saved, changed or deleted | 1 | 4.1.3 | My Notebook opens with "Note saved.", "Note updated." or "Note deleted." | Fixed `f989e43` |
 | 11 | Search, Artwork, Explore by Style | When the museum did not answer, the page kept its ordinary title | 9 | 2.4.2 | Those titles now begin "Error:" | Fixed `f989e43` |
-| 12 | All pages | The site name was plain text, so the header offered no quick way Home | 3, 7 | | The site name links to Home | Fixed `f989e43` |
+| 12 | All pages | The site name was plain text, so the header seemed to offer no quick way Home | 3, 7 | | First made a link to Home (`f989e43`). WAVE then flagged it and the Home menu item as neighbouring links to the same address, so the site name is plain text again and Home stays first in the menu | Revised December 6 |
 | 13 | Artwork | W3C checker error: the data box had a label but no role to carry it | 4 | 4.1.2 | The box is a named region | Fixed `4b36322` |
 | 14 | Page not found | The message said the page might not have "been built yet", wording left from development | 2 | | Reworded, with links to Home and Search | Fixed `4b36322` |
 | 15 | All pages | There was no help anywhere on the site | 10 | 3.2.6 | A Help page, in the menu on every page | Fixed `c28ef3d` |
@@ -225,7 +225,7 @@ Criteria about audio, video, time limits, motion, dragging (2.5.7) and signing i
 
 - The one W3C error was issue 13.
 - The W3C info lines were trailing slashes on `<meta>`, `<link>` and `<img>` tags, since removed.
-- The WAVE alert was "Possible heading" on the site name. The site name is not a section heading, so it stays out of the heading outline; it is now a link to Home in a plain block (issue 12).
+- The WAVE alert was "Possible heading" on the site name. The site name is not a section heading, so it stays out of the heading outline; it now sits in a plain block (issue 12).
 
 **After** the changes so far (December 5, 2026, afternoon):
 
