@@ -426,6 +426,9 @@ main [role="alert"] {
 
 .feature h2 {
 	margin-top: 0;
+	color: #0b4f8a;
+	font-weight: 700;
+	text-align: center;
 }
 
 /* On wide screens the featured artwork hangs beside the opening text. Browsers
