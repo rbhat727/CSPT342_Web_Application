@@ -64,7 +64,7 @@ The Art Institute API requires no key. The app sends the courtesy AIC-User-Agent
 
 ## Usability and Accessibility
 
-This section records how the site was reviewed against Nielsen's ten usability heuristics and WCAG 2.2 Level AA, what was found, and what was changed. It is kept up to date as the work continues. The latest full pass was on December 5, 2026.
+This section records how the site was reviewed against Nielsen's ten usability heuristics and WCAG 2.2 Level AA, what was found, and what was changed. It is kept up to date as the work continues. The latest full pass was on December 7, 2026.
 
 ### Method
 
@@ -72,9 +72,11 @@ This section records how the site was reviewed against Nielsen's ten usability h
 
 - Home
 - Search: empty, with results, with no match, and with the museum not answering
-- Artwork, and its "unavailable" state
+- Artwork, its "unavailable" state, and its Save form after a failed check
 - My Notebook: with notes, empty, and with a confirmation message
-- Edit note
+- Edit note, and the same form after a failed check
+- Delete note, the page that asks before a note is deleted
+- "Note not saved", shown when the museum does not answer during a save
 - Explore by Style: empty, with results, on view only, and with the museum not answering
 - Help, Page not found, and the general error page
 
@@ -90,16 +92,18 @@ The four task flows in the next table were walked from start to finish.
 - a scripted keyboard walk of every page with the Tab key, checking the order of stops and that each one shows the focus outline
 - contrast ratios worked out for every pair of colours in the stylesheet
 
+**A second reviewer.** On December 6 another member of the team ran WAVE on seven pages of the live site, checked the result pages at 200% zoom, saved a note from a phone, and read the wording of every page. Those findings are issues 29, 30 and 32.
+
 **Keeping the record.** To add a finding, add a row to the issues table with the next number, the page or flow, the heuristic number, and the WCAG criterion if one applies. When it is fixed, change its status to "Fixed" with the commit's short id.
 
 ### Task flows
 
-| # | Flow | Path | State on December 5 |
+| # | Flow | Path | State on December 7 |
 | --- | --- | --- | --- |
-| A | Find an artwork and save a note | Home > Search > a result > Artwork > "Save a note" > My Notebook | Works; ends with "Note saved." Issues 17, 18, 19 and 27 are open |
-| B | Change a note | My Notebook > "Edit note" > "Save changes" > My Notebook | Works; ends with "Note updated." Issues 17, 21 and 22 are open |
-| C | Delete a note | My Notebook > "Delete note" > My Notebook | Works; ends with "Note deleted." Issues 20 and 21 are open |
-| D | Browse by style | Explore by Style > choose a movement > "Browse" > a result > Artwork | Works, with and without "Currently on view". Issue 25 is open |
+| A | Find an artwork and save a note | Home > Search > a result > Artwork > "Save a note" > My Notebook | Works; ends with "Note saved." A note that fails a check comes back on the form, with the message beside the field |
+| B | Change a note | My Notebook > "Edit note" > "Save changes" > My Notebook | Works; ends with "Note updated." Errors are handled as in flow A |
+| C | Delete a note | My Notebook > "Delete note" > "Delete this note" > My Notebook | Works; the site asks first, and "Keep this note" returns without deleting. Ends with "Note deleted." |
+| D | Browse by style | Explore by Style > choose a movement > "Browse" > a result > Artwork | Works, with and without "Currently on view". Issue 33 is open |
 
 ### Issues and improvements
 
@@ -123,32 +127,37 @@ The Heuristic column gives the number of the heuristic in the table that follows
 | 14 | Page not found | The message said the page might not have "been built yet", wording left from development | 2 | | Reworded, with links to Home and Search | Fixed `4b36322` |
 | 15 | All pages | There was no help anywhere on the site | 10 | 3.2.6 | A Help page, in the menu on every page | Fixed `c28ef3d` |
 | 16 | All pages | No page description, and no site icon, so every page made one failed request | 4 | | Both added | Fixed `f989e43`, `b8dfb97` |
-| 17 | Flows A, B | An empty note or an invalid rating is answered with one line of text on a blank page, and the typed note is lost | 5, 9 | 3.3.1, 3.3.3 | Show the form again with the message beside its field (`aria-describedby`, `aria-invalid`) and the note kept | Open |
-| 18 | Flow A | If the museum does not answer while a note is being saved, the general error page appears | 9 | | A "note not saved" page that keeps the note | Open |
-| 19 | Flows A, B | A note over 1,000 characters that gets past the form's own limit is cut short without notice | 1, 5 | | Refuse it with a message instead | Open |
-| 20 | Flow C | "Delete note" acts at once and cannot be undone | 3, 5 | 3.3.4 | A confirmation page before deleting | Open |
-| 21 | My Notebook | Every entry has the same "Edit note" and "Delete note" labels | 6 | | Labels that name the artwork | Open |
-| 22 | Edit note | The rating is a number box here but a list on the Save form | 4 | | The same list on both | Open |
-| 23 | My Notebook | The confirmation is not part of the page title, so a screen-reader user may not hear it when the page opens | 1 | 4.1.3 | Put it in the title as well | Open |
-| 24 | Home | The feature is headed "Today's Feature" although the work does not change daily; its image is described only as "Today's Featured Artwork"; a full-size image is loaded for a small space | 2, 8 | 1.1.1 | Name the work in the heading and the description; load an image of the right size | Open |
-| 25 | Explore by Style | The results have no heading (Search has one), and a style has the same page title with and without "on view" | 4, 6 | 2.4.2 | Add the heading; give each view its own title | Open |
-| 26 | Search, Explore by Style | When the museum supplies no description of an image, the title is used, and a screen reader then says the title twice | 8 | | Leave the description empty in that case | Open |
-| 27 | Artwork | The only way back to the results is the browser's Back button | 3 | | Links back to Search and My Notebook | Open |
+| 17 | Flows A, B | An empty note or an invalid rating was answered with one line of text on a blank page, and the typed note was lost | 5, 9 | 3.3.1, 3.3.3 | The form comes back with a summary above it, the message beside its field (`aria-describedby`, `aria-invalid`), the cursor in that field, and the note kept | Fixed `445e00b` (Save), `7f7483d` (Edit) |
+| 18 | Flow A | If the museum did not answer while a note was being saved, the general error page appeared | 9 | | A "Note not saved" page that keeps the note and offers "Try saving again" | Fixed `445e00b` |
+| 19 | Flows A, B | A note over 1,000 characters that got past the form's own limit was cut short without notice | 1, 5 | | It is refused with a message that gives its length. A line break counts as one character | Fixed `445e00b`, `7f7483d` |
+| 20 | Flow C | "Delete note" acted at once and could not be undone | 3, 5 | 3.3.4 | "Delete note" opens a page that shows the note and asks. "Delete this note" removes it; "Keep this note" returns to My Notebook | Fixed `7f7483d` |
+| 21 | My Notebook | Every entry had the same "Edit note" and "Delete note" labels | 6 | 2.4.4 | A screen reader hears the artwork as well, for example "Edit note for Nighthawks". The visible words are unchanged | Fixed `7f7483d` |
+| 22 | Edit note | The rating was a number box here but a list on the Save form | 4 | | Both forms use one shared set of fields and one set of checks | Fixed `7f7483d` |
+| 23 | My Notebook | The confirmation was not part of the page title, so a screen-reader user might not hear it when the page opened | 1 | 4.1.3 | The title begins with it, for example "Note saved: My Notebook" | Fixed `7f7483d` |
+| 24 | Home | The feature was headed "Today's Feature" although the work does not change daily; its image was described only as "Today's Featured Artwork"; a full-size image was loaded for a small space | 2, 8 | 1.1.1 | The heading reads "Featured artwork". The description names the work, its maker and its date. The image is requested 600 pixels wide, with its width and height stated so the page does not shift as it loads | Fixed `18f2df6`, `04856b3`, `b9ad4bf` |
+| 25 | Explore by Style | The results had no heading (Search has one), and a style had the same page title with and without "on view" | 4, 6 | 2.4.2 | A "Results for ..." heading. The title ends ", on view" when the box is checked | Fixed `b1ee4b5`, `7f7483d` |
+| 26 | Search, Explore by Style | When the museum supplied no description of an image, the title was used, and a screen reader then said the title twice | 8 | 1.1.1 | Thumbnails in lists now have an empty description in every case, so each work is named once, by its title (see issue 31) | Fixed `7f7483d`, `e2ba2d0` |
+| 27 | Artwork | The only way back to the results was the browser's Back button | 3 | | A line at the foot of the page links to Search, Explore by Style and My Notebook | Fixed `4c183d5` |
 | 28 | Search, Explore by Style | Only the first twelve works are shown | 7 | | Accepted for now: the count line says how many matched, and Help suggests adding a word | Accepted |
+| 29 | All pages, Help | WAVE "Redundant link": two neighbouring links to the same address. The site name and the Home menu item on every page; two links to My Notebook on Help. Found by the second reviewer | 8 | | The site name is plain text again (issue 12), and the second Help link is plain text | Fixed `bd8e172`, `04856b3` |
+| 30 | Help | "Tick" is British usage. Found by the second reviewer | 2 | | "Select" throughout | Fixed `04856b3` |
+| 31 | Search, Explore by Style | WAVE "Long alternative text" and "A nearby image has the same alternative text" on result lists: 11 alerts on one Search page and 4 on one style page, all from the museum's image descriptions | 8 | 1.1.1 | An empty description on every list thumbnail, My Notebook's included, since the title is beside it; the full description stays on the artwork page. A thumbnail that fails to load shows a "No image available" tile. Both pages now show no alerts | Fixed `7f7483d`, `e2ba2d0` |
+| 32 | Artwork | WAVE "Long alternative text" on the main image. Found by the second reviewer | 8 | 1.1.1 | Accepted: it is the museum's own description, written for people who cannot see the work, and this is the page where it belongs | Accepted |
+| 33 | Explore by Style | When the museum does not answer, the "Results for ..." heading still appears above the message | 1, 9 | | Show the heading only when there are results under it | Open |
 
 ### The ten heuristics
 
 | # | Heuristic | How the site meets it | Issues |
 | --- | --- | --- | --- |
-| 1 | Visibility of system status | Result counts; the open page marked in the menu; a confirmation after every change to a note; "Loading..." while the data box fills; an "On view in..." line for works on display | 1, 2, 9, 10, 19, 23 |
-| 2 | Match between the system and the real world | Plain names ("My Notebook", "Save a note"); results labelled as a gallery labels its works, with title, then artist and date; dates in Chicago time; notes that look like notebook pages | 3, 5, 14, 24 |
-| 3 | User control and freedom | The menu and a link Home on every page; "Back to My Notebook" on the Edit form; return links on the error and not-found pages; nothing is saved until a button is pressed | 4, 12, 20, 27 |
-| 4 | Consistency and standards | One stylesheet; buttons act and links navigate, each with one look; the same result layout on Search and Explore by Style; HTML that passes the W3C checker | 6, 7, 8, 13, 16, 22, 25 |
-| 5 | Error prevention | Required fields; length limits on the search box (100) and on notes (1,000); styles chosen from a list, and ratings too on the Save form; the server checks everything again | 17, 19, 20 |
-| 6 | Recognition rather than recall | Search words stay in the box and in the results heading; the chosen style stays selected; the Edit form shows the artwork's title and the existing note; each notebook entry shows the image, title and artist | 9, 21, 25 |
+| 1 | Visibility of system status | Result counts; the open page marked in the menu; a confirmation after every change to a note, on the page and at the start of its title; "Loading..." while the data box fills; an "On view in..." line for works on display | 1, 2, 9, 10, 19, 23, 33 |
+| 2 | Match between the system and the real world | Plain names ("My Notebook", "Save a note"); results labelled as a gallery labels its works, with title, then artist and date; dates in Chicago time; notes that look like notebook pages | 3, 5, 14, 24, 30 |
+| 3 | User control and freedom | The menu on every page, with Home first; "Cancel and return to My Notebook" on the Edit form; a page that asks before a note is deleted, with "Keep this note"; links onward at the foot of every artwork page; return links on the error and not-found pages; nothing is saved until a button is pressed | 4, 12, 20, 27 |
+| 4 | Consistency and standards | One stylesheet; buttons act and links navigate, each with one look; the same result layout on Search and Explore by Style; the same note fields and checks on the Save and Edit forms; HTML that passes the W3C checker | 6, 7, 8, 13, 16, 22, 25 |
+| 5 | Error prevention | Required fields; length limits on the search box (100) and on notes (1,000); styles and ratings chosen from lists; deleting asks first; the server checks everything again | 17, 19, 20 |
+| 6 | Recognition rather than recall | Search words stay in the box and in the results heading; the chosen style stays selected; the Edit form shows the artwork's title and the existing note; the delete page shows the note in question; each notebook entry shows the image, title and artist | 9, 21, 25 |
 | 7 | Flexibility and efficiency of use | A "Skip to main content" link; every search and style view has an address that can be bookmarked or shared; the "on view" filter; the museum's record as JSON for those who want the data | 12, 28 |
-| 8 | Aesthetic and minimalist design | Artworks shown whole on a plain grey board; museum facts in a plain sans-serif and the reader's notes in a serif on ruled lines; technical data kept in a closed section | 4, 7, 24, 26 |
-| 9 | Help users recognize, diagnose and recover from errors | When the museum does not answer, the page says so in its own words and says what to do; a search with no match suggests another word; the not-found page links to Home and Search | 1, 11, 17, 18 |
+| 8 | Aesthetic and minimalist design | Artworks shown whole on a plain grey board; museum facts in a plain sans-serif and the reader's notes in a serif on ruled lines; technical data kept in a closed section; no link or image description repeats its neighbour | 4, 7, 24, 26, 29, 31, 32 |
+| 9 | Help users recognize, diagnose and recover from errors | When the museum does not answer, the page says so in its own words and says what to do; a form that fails a check comes back with the message beside the field and the typed note kept; a search with no match suggests another word; the not-found page links to Home and Search | 1, 11, 17, 18, 33 |
 | 10 | Help and documentation | A Help page in the menu on every page; a label on every field, with "(optional)" where a field may be left empty | 15 |
 
 ### WCAG 2.2 Level AA
@@ -168,23 +177,23 @@ The Heuristic column gives the number of the heuristic in the table that follows
 | 1.4.11 Non-text Contrast | Met | Field borders 5.3:1; focus outline 8.4:1; the bar under the open menu item 21:1 |
 | 1.4.1 Use of Color | Met | Links in text are underlined; the open page is marked by weight and a bar; messages are words, not colour alone |
 | **Text alternatives** | | |
-| 1.1.1 Non-text Content | Partly | Artwork images carry the museum's own description, or the title when it gives none; notebook images are named by title and artist. Open: issue 24 |
+| 1.1.1 Non-text Content | Met | The artwork page's image carries the museum's own description, or the title when it gives none. Home's feature image names the work, its maker and its date. Thumbnails in lists have an empty description, because the title beside each one already names the work |
 | **Labeled form controls** | | |
 | 1.3.1 Info and Relationships | Met | Landmarks, one `<h1>` per page with `<h2>` below it, lists, and a description list for an artwork's facts |
 | 3.3.2 Labels or Instructions | Met | Every field has a visible `<label>`; optional fields say so |
 | 4.1.2 Name, Role, Value | Met | Native controls throughout; ARIA only as listed in the inventory |
-| 2.5.3 Label in Name | Met | Each control's accessible name is its visible text |
+| 2.5.3 Label in Name | Met | Each control's accessible name is its visible text, or begins with it ("Edit note for Nighthawks") |
 | **Accessible error feedback** | | |
-| 3.3.1 Error Identification | Partly | Museum failures are stated in text in a `role="alert"` message. Form errors are stated in text, but away from the form. Open: issue 17 |
-| 3.3.3 Error Suggestion | Partly | Open: issue 17 |
-| 3.3.4 Error Prevention (Legal, Financial, Data) | Open | Changes to a note are checked before saving. Deleting is not yet confirmed. Open: issue 20 |
-| 4.1.3 Status Messages | Met | Confirmations use `role="status"`; failures use `role="alert"`. Refinement open: issue 23 |
+| 3.3.1 Error Identification | Met | A form that fails a check comes back with a `role="alert"` summary, the field marked `aria-invalid`, a message beginning "Error:" tied to the field by `aria-describedby`, and a page title beginning "Error:". Museum failures are stated in text in a `role="alert"` message |
+| 3.3.3 Error Suggestion | Met | Each message says what to do: "Write a note before saving.", "Shorten it to 1000 or fewer.", "Choose a rating from 1 to 5 stars, or No rating." |
+| 3.3.4 Error Prevention (Legal, Financial, Data) | Met | A note is checked before it is saved or changed. Deleting opens a page that shows the note and asks for confirmation |
+| 4.1.3 Status Messages | Met | Confirmations use `role="status"`; failures use `role="alert"`. The confirmation also begins the page title |
 | **Other criteria** | | |
 | 1.4.4 Resize Text | Met | Sizes are in `rem`; every page was checked at 200% |
 | 1.4.10 Reflow | Met | No sideways scrolling at 320 pixels on any page |
 | 1.4.12 Text Spacing | Met | With wider letter, word and line spacing, nothing is cut off |
-| 2.4.2 Page Titled | Partly | Every page has its own title, and error states begin "Error:". Open: issue 25 |
-| 2.4.4 Link Purpose (In Context) | Met | Link text names where the link goes |
+| 2.4.2 Page Titled | Met | Every page and every view has its own title; error states begin "Error:" |
+| 2.4.4 Link Purpose (In Context) | Met | Link text names where the link goes. The Edit and Delete links on My Notebook also name their artwork |
 | 2.4.5 Multiple Ways | Met | The menu reaches every page; artworks can be found by Search or by Explore by Style |
 | 2.4.6 Headings and Labels | Met | Headings and labels say what follows them |
 | 2.5.8 Target Size (Minimum) | Met | Every control is at least 24 by 24 pixels |
@@ -228,31 +237,51 @@ Criteria about audio, video, time limits, motion, dragging (2.5.7) and signing i
 - The W3C info lines were trailing slashes on `<meta>`, `<link>` and `<img>` tags, since removed.
 - The WAVE alert was "Possible heading" on the site name. The site name is not a section heading, so it stays out of the heading outline; it now sits in a plain block (issue 12).
 
-**After** the changes so far (December 5, 2026, afternoon):
+**After** the changes so far (December 7, 2026, commit `721a73a`), on a local copy:
 
 | Check | Result |
 | --- | --- |
-| W3C checker, same version, on 18 page states of a local copy | 0 errors, 0 warnings, 0 info lines |
-| axe-core in Chrome, WCAG 2.2 A and AA rules, 17 page states at three widths | No failures. One best-practice advisory, recorded as issue 26 |
+| W3C checker, same version, on 22 page states | 0 errors, 0 warnings, 0 info lines |
+| axe-core in Chrome, WCAG 2.2 A and AA rules, 29 page states at three widths | No failures |
 | Sideways scrolling, target size and text spacing tests | Pass on every page at every width |
 | Keyboard walk | "Skip to main content" is the first stop on every page; every stop shows the outline |
-| WAVE and PageSpeed on the live site | Not yet rerun |
+| The four task flows, clicked through in Chrome | 17 of 17 steps pass |
+| Screenshots of the result pages, My Notebook and Home, before and after the December 7 changes | Identical at all three widths |
+
+WAVE on the live site:
+
+| Date | Page | Errors / contrast errors / alerts | What the alerts were |
+| --- | --- | --- | --- |
+| December 6 | Home, Search, Explore by Style, My Notebook, Edit note | 0 / 0 / 1 on each | "Redundant link" (issue 29), fixed that night |
+| December 6 | Artwork | 0 / 0 / 2 | "Redundant link"; "Long alternative text" (issue 32) |
+| December 6 | Help | 0 / 0 / 2 | Two "Redundant link" (issue 29) |
+| December 7, afternoon | Search results for "monet" | 0 / 0 / 11 | "Long alternative text" (issue 31) |
+| December 7, afternoon | Explore by Style, Baroque, on view | 0 / 0 / 4 | Two "Long alternative text", two "A nearby image has the same alternative text" (issue 31) |
+| December 7, evening | Search results for "monet" | 0 / 0 / 0 | None |
+| December 7, evening | Explore by Style, Baroque, on view | 0 / 0 / 0 | None |
+
+- The "Possible heading" alert of the "before" run has not returned on any page.
+- WAVE's own score for both result pages on the evening of December 7 was 10 out of 10.
+- At 200% zoom the result lists go from three columns to two, and to one at phone width, with nothing cut off.
+- PageSpeed has not been rerun since the "before" set.
 
 ### Semantics and ARIA
 
-Native HTML does most of the work: `<header>`, `<nav>`, `<main>` and `<footer>`; one `<h1>` per page; lists for menus, results and notes; a description list for an artwork's facts; a `<label>` for every field; a `<button>` for every action; and `<details>` with `<summary>` for the section that opens and closes.
+Native HTML does most of the work: `<header>`, `<nav>`, `<main>` and `<footer>`; one `<h1>` per page; lists for menus, results and notes; a description list for an artwork's facts; a `<label>` for every field; a `<button>` for every action; and `<details>` with `<summary>` for the section that opens and closes. Two small uses of plain HTML stand in for ARIA: thumbnails in lists have an empty `alt`, so a screen reader passes over them and reads each title once; and the Edit and Delete links on My Notebook end with a few words hidden from sight ("for Nighthawks") where an `aria-label` would have replaced the visible words.
 
-ARIA is used in seven places, each where HTML alone has no way to say the same thing. No role repeats what an element already is.
+ARIA is used in nine places, each where HTML alone has no way to say the same thing. No role repeats what an element already is.
 
 | ARIA | Where | Why it is needed |
 | --- | --- | --- |
 | `aria-label="Main"` | The menu's `<nav>` | Gives the landmark a name |
 | `aria-current` | The menu link for the open page (`"page"`), and the My Notebook link on pages inside it (`"true"`) | HTML cannot mark a link as the current one |
 | `role="status"` | The confirmation after a note is saved, changed or deleted | Marks it as a status message for screen readers, without moving focus |
-| `role="alert"` | The messages shown when the museum does not answer | Marks them as urgent |
+| `role="alert"` | The messages shown when the museum does not answer, and the summary above a form that failed a check | Marks them as urgent |
 | `role="search"` | The search form | Makes the form a search landmark. The newer `<search>` element does the same but is not yet known to every browser and screen reader |
 | `aria-labelledby` | The "Save a note" section | Names the section by its own visible heading |
 | `role="region"`, `aria-label`, `tabindex="0"` | The scrolling data box on the artwork page | A box that scrolls must take keyboard focus, and a focusable box needs a role and a name |
+| `aria-invalid` | A note or rating field that failed its check | HTML has no attribute for a value the server refused |
+| `aria-describedby` | The note field (its help line and, after a failed check, its message) and the rating list (its message) | Ties each message to its field, so it is read out with the field's label |
 
 ## Development
 
