@@ -258,7 +258,8 @@ function checkNoteForm(body) {
 	if (note === "") {
 		errors.note = "Write a note before saving.";
 	} else if (note.length > MAX_NOTE_LENGTH) {
-		errors.note = `This note has ${note.length} characters. Shorten it to ${MAX_NOTE_LENGTH} or fewer.`;
+		// toLocaleString writes 1000 as "1,000", matching the help line under the box.
+		errors.note = `This note has ${note.length.toLocaleString("en-US")} characters. Shorten it to ${MAX_NOTE_LENGTH.toLocaleString("en-US")} or fewer.`;
 	}
 
 	// The rating is optional: nothing chosen is stored as "not rated".
