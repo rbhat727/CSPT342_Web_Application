@@ -23,7 +23,7 @@
 {{/if}}
 
 {{#if selectedStyle}}
-<h2>Results for {{selectedStyle}}</h2>
+  {{#unless apiError}}<h2>Results for {{selectedStyle}}</h2>{{/unless}}
   {{#if countText}}
     <p class="result-count">{{countText}} in {{selectedStyle}}{{#if onlyOnView}} currently on view{{/if}}.</p>
   {{/if}}
