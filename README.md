@@ -2,7 +2,7 @@
 
 **Live site:** https://gallery-notebook-b73d75302f22.herokuapp.com/
 
-The site is hosted on Heroku. Notes saved on the live site reset whenever the app restarts.
+The site is hosted on Heroku. The Heroku app is connected to this GitHub repository and deploys the `main` branch automatically after every push. Notes saved on the live site reset whenever the app restarts.
 
 ## Team
 
@@ -103,7 +103,7 @@ The four task flows in the next table were walked from start to finish.
 | A | Find an artwork and save a note | Home > Search > a result > Artwork > "Save a note" > My Notebook | Works; ends with "Note saved." A note that fails a check comes back on the form, with the message beside the field |
 | B | Change a note | My Notebook > "Edit note" > "Save changes" > My Notebook | Works; ends with "Note updated." Errors are handled as in flow A |
 | C | Delete a note | My Notebook > "Delete note" > "Delete this note" > My Notebook | Works; the site asks first, and "Keep this note" returns without deleting. Ends with "Note deleted." |
-| D | Browse by style | Explore by Style > choose a movement > "Browse" > a result > Artwork | Works, with and without "Currently on view". Issue 33 is open |
+| D | Browse by style | Explore by Style > choose a movement > "Browse" > a result > Artwork | Works, with and without "Currently on view" |
 
 ### Issues and improvements
 
@@ -143,7 +143,7 @@ The Heuristic column gives the number of the heuristic in the table that follows
 | 30 | Help | "Tick" is British usage. Found by the second reviewer | 2 | | "Select" throughout | Fixed `04856b3` |
 | 31 | Search, Explore by Style | WAVE "Long alternative text" and "A nearby image has the same alternative text" on result lists: 11 alerts on one Search page and 4 on one style page, all from the museum's image descriptions | 8 | 1.1.1 | An empty description on every list thumbnail, My Notebook's included, since the title is beside it; the full description stays on the artwork page. A thumbnail that fails to load shows a "No image available" tile. Both pages now show no alerts | Fixed `7f7483d`, `e2ba2d0` |
 | 32 | Artwork | WAVE "Long alternative text" on the main image. Found by the second reviewer | 8 | 1.1.1 | Accepted: it is the museum's own description, written for people who cannot see the work, and this is the page where it belongs | Accepted |
-| 33 | Explore by Style | When the museum does not answer, the "Results for ..." heading still appears above the message | 1, 9 | | Show the heading only when there are results under it | Open |
+| 33 | Explore by Style | When the museum did not answer, the "Results for ..." heading still appeared above the message | 1, 9 | | The heading is shown only when the museum has answered | Fixed `0252862` |
 
 ### The ten heuristics
 
