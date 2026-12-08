@@ -100,7 +100,7 @@ The four task flows in the next table were walked from start to finish.
 
 | # | Flow | Path | State on December 7 |
 | --- | --- | --- | --- |
-| A | Find an artwork and save a note | Home > Search > a result > Artwork > "Save a note" > My Notebook | Works; ends with "Note saved." A note that fails a check comes back on the form, with the message beside the field |
+| A | Find an artwork and save a note | Home > Search > a result > Artwork > "Save to My Notebook" > My Notebook | Works; ends with "Note saved." A note that fails a check comes back on the form, with the message beside the field |
 | B | Change a note | My Notebook > "Edit note" > "Save changes" > My Notebook | Works; ends with "Note updated." Errors are handled as in flow A |
 | C | Delete a note | My Notebook > "Delete note" > "Delete this note" > My Notebook | Works; the site asks first, and "Keep this note" returns without deleting. Ends with "Note deleted." |
 | D | Browse by style | Explore by Style > choose a movement > "Browse" > a result > Artwork | Works, with and without "Currently on view" |
@@ -162,7 +162,7 @@ The Heuristic column gives the number of the heuristic in the table that follows
 
 ### WCAG 2.2 Level AA
 
-| Criterion | Status | How it is met, or what is open |
+| Criterion | Status | How it is met |
 | --- | --- | --- |
 | **Keyboard access** | | |
 | 2.1.1 Keyboard | Met | Every control is a native link, button, field or `<summary>`. The scrolling data box takes focus so it can be scrolled with the arrow keys |
@@ -185,7 +185,7 @@ The Heuristic column gives the number of the heuristic in the table that follows
 | 2.5.3 Label in Name | Met | Each control's accessible name is its visible text, or begins with it ("Edit note for Nighthawks") |
 | **Accessible error feedback** | | |
 | 3.3.1 Error Identification | Met | A form that fails a check comes back with a `role="alert"` summary, the field marked `aria-invalid`, a message beginning "Error:" tied to the field by `aria-describedby`, and a page title beginning "Error:". Museum failures are stated in text in a `role="alert"` message |
-| 3.3.3 Error Suggestion | Met | Each message says what to do: "Write a note before saving.", "Shorten it to 1000 or fewer.", "Choose a rating from 1 to 5 stars, or No rating." |
+| 3.3.3 Error Suggestion | Met | Each message says what to do: "Write a note before saving.", "Shorten it to 1,000 or fewer.", "Choose a rating from 1 to 5 stars, or No rating." |
 | 3.3.4 Error Prevention (Legal, Financial, Data) | Met | A note is checked before it is saved or changed. Deleting opens a page that shows the note and asks for confirmation |
 | 4.1.3 Status Messages | Met | Confirmations use `role="status"`; failures use `role="alert"`. The confirmation also begins the page title |
 | **Other criteria** | | |
@@ -328,7 +328,7 @@ The artwork page shows the JSON from `/api/artworks/:id` in its "Museum data for
 
 The `hbs` package wraps every page in `views/layout.hbs` automatically.
 
-When a route renders a page, pass named values only, for example `res.render('edit-note', { noteText: req.body.note })`. Never pass `req.body` or `req.query` whole.
+When a route renders a page, pass named values only, for example `res.render("delete-note", { title: "Delete note", note: noteForPage(note) })`. Never pass `req.body` or `req.query` whole.
 
 ### Database
 Saved notes reside in `notebook.db`, a SQLite file in the project folder. The app creates the `notes` table at startup if it is missing.
