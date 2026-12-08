@@ -37,7 +37,7 @@
       {{#each artworks}}
         <li class="result">
           <a href="/artwork/{{id}}">
-            <img src="{{imageUrl}}" alt="{{altText}}" width="400" loading="lazy">
+            <img src="{{imageUrl}}" alt="" width="400" loading="lazy" onerror="this.onerror=null; this.src='/images/no-image.svg';">
             <span class="result-title">{{title}}</span>
           </a>
           <p class="result-meta">{{artist}}{{#if date}}, {{date}}{{/if}}</p>

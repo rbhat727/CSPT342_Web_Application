@@ -22,7 +22,7 @@
     {{#each artworks}}
       <li class="result">
         <a href="/artwork/{{this.id}}">
-          <img src="{{this.imageUrl}}" alt="{{this.altText}}" loading="lazy">
+          <img src="{{this.imageUrl}}" alt="" loading="lazy" onerror="this.onerror=null; this.src='/images/no-image.svg';">
           <span class="result-title">{{this.title}}</span>
         </a>
         <p class="result-meta">{{this.artist}}{{#if this.date}}, {{this.date}}{{/if}}</p>
