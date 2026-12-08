@@ -585,6 +585,14 @@ main [role="alert"] {
 	margin: 1.25rem 0 0;
 }
 
+/* The note as shown on the page that asks before deleting it. */
+.note-preview {
+	margin: 1.5rem 0;
+	padding: 1.5rem 0;
+	border-top: 1px solid #d0d0d0;
+	border-bottom: 1px solid #d0d0d0;
+}
+
 /* ---------- Artwork page ---------- */
 
 .artwork-image {
@@ -633,6 +641,11 @@ main [role="alert"] {
 /* ---------- Artwork data (JSON) ---------- */
 
 .artwork-data {
+	margin: 2.5rem 0 0;
+}
+
+/* The ways onward at the foot of an artwork page. */
+.next-steps {
 	margin: 2.5rem 0 0;
 }
 

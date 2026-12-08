@@ -1,0 +1,18 @@
+<h1>Delete this note?</h1>
+
+<p>The note below will be removed from My Notebook. A deleted note cannot be brought back.</p>
+
+<div class="note-body note-preview">
+  <h2>{{note.title}}</h2>
+  <p class="note-meta">{{note.artist}}</p>
+  <p class="note-text">{{note.note}}</p>
+  <p class="note-meta">{{note.ratingText}}</p>
+  <p class="note-meta">Saved {{note.savedOn}}</p>
+</div>
+
+<div class="note-actions">
+  <form action="/collection/{{note.id}}/delete" method="POST">
+    <button class="button-danger" type="submit">Delete this note</button>
+  </form>
+  <a class="button button-secondary" href="/collection">Keep this note</a>
+</div>

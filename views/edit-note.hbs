@@ -2,27 +2,17 @@
 
 <h2>{{artworkTitle}}</h2>
 
-<form class="form-stack" action="/collection/{{noteId}}/edit" method="POST">
-  <label for="note">Your note</label>
-  <textarea
-    id="note"
-    name="note"
-    maxlength="1000"
-    required
-  >{{noteText}}</textarea>
+{{#if form.hasErrors}}
+<p role="alert">Your changes were not saved. Please correct what is marked "Error" below.</p>
+{{/if}}
 
-  <label for="rating">Rating (optional, 1–5)</label>
-  <input
-    id="rating"
-    name="rating"
-    type="number"
-    min="1"
-    max="5"
-    step="1"
-    value="{{rating}}"
-  >
+<form class="form-stack" action="/collection/{{noteId}}/edit" method="POST">
+{{! The next line stays at the left edge on purpose. Handlebars adds the
+    indentation of an included piece to every line it produces, which would
+    push spaces into a note of more than one line. }}
+{{> note-fields}}
 
   <button type="submit">Save changes</button>
 </form>
 
-<p><a href="/collection">Back to My Notebook</a></p>
+<p><a href="/collection">Cancel and return to My Notebook</a></p>

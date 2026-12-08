@@ -309,6 +309,21 @@ function noteFormValues(checked) {
 	};
 }
 
+// Prepare one saved note from the database for a page. Used by My Notebook
+// and by the page that asks before a note is deleted.
+function noteForPage(row) {
+	return {
+		id: row.id,
+		artworkId: row.artwork_id,
+		title: row.title,
+		artist: row.artist || "Artist unknown",
+		note: row.note,
+		ratingText: row.rating ? `Rating: ${row.rating} of 5` : "Not rated",
+		savedOn: formatDate(row.created_at),
+		imageUrl: buildImageUrl(row.image_id, 400),
+	};
+}
+
 // Show the "Page not found" page. Used by several routes.
 function renderNotFound(res) {
 	res.status(404).render("404", { title: "Page not found" });
@@ -373,8 +388,6 @@ app.get("/search", async (req, res) => {
 			artist: artwork.artist_title || "Artist unknown",
 			date: artwork.date_display,
 			imageUrl: buildImageUrl(artwork.image_id, 400),
-			altText:
-				(artwork.thumbnail && artwork.thumbnail.alt_text) || artwork.title,
 		}));
 
 		// Say how many works matched, for example "Showing 12 of 155 works".
@@ -475,24 +488,14 @@ app.get("/api/artworks/:id", async (req, res) => {
 // My Notebook: list every saved note (the RETRIEVE part of CRUD).
 app.get("/collection", async (req, res) => {
 	const rows = await db.getAllNotes();
-
-	// Prepare each database row for display.
-	const notes = rows.map((row) => ({
-		id: row.id,
-		artworkId: row.artwork_id,
-		title: row.title,
-		artist: row.artist || "Artist unknown",
-		note: row.note,
-		ratingText: row.rating ? `Rating: ${row.rating} of 5` : "Not rated",
-		savedOn: formatDate(row.created_at),
-		imageUrl: buildImageUrl(row.image_id, 400),
-		altText: `${row.title}, ${row.artist || "artist unknown"}`,
-	}));
+	const notice = noticeFor(req.query.status);
 
 	res.render("notebook", {
-		title: "My Notebook",
-		notes,
-		notice: noticeFor(req.query.status),
+		// A confirmation leads the page title as well, so it is the first thing
+		// a screen reader says when the page opens: "Note saved: My Notebook".
+		title: notice ? `${notice.replace(/\.$/, "")}: My Notebook` : "My Notebook",
+		notes: rows.map(noteForPage),
+		notice,
 	});
 });
 
@@ -564,6 +567,9 @@ app.post("/collection", async (req, res, next) => {
 	}
 });
 
+/* ---------- Module D: Change a note ---------- */
+// The edit form for one saved note, with the note's present text and rating
+// already filled in.
 app.get("/collection/:id/edit", async (req, res, next) => {
 	try {
 		const id = req.params.id;
@@ -582,14 +588,20 @@ app.get("/collection/:id/edit", async (req, res, next) => {
 			title: "Edit note",
 			noteId: note.id,
 			artworkTitle: note.title,
-			noteText: note.note,
-			rating: note.rating == null ? "" : String(note.rating),
+			form: noteFormValues({
+				note: note.note,
+				rating: note.rating,
+				errors: {},
+			}),
 		});
 	} catch (error) {
 		next(error);
 	}
 });
 
+// The edit form sends its changes here (the UPDATE part of CRUD). The same
+// checks apply as when a note is first saved. If one fails, the form comes
+// back with the visitor's text still in it and a message beside the field.
 app.post("/collection/:id/edit", async (req, res, next) => {
 	try {
 		const id = req.params.id;
@@ -605,34 +617,20 @@ app.post("/collection/:id/edit", async (req, res, next) => {
 			return renderNotFound(res);
 		}
 
-		// Validate the note text.
-		const note =
-			typeof req.body.note === "string"
-				? req.body.note.trim().slice(0, 1000)
-				: "";
+		const checked = checkNoteForm(req.body);
 
-		if (!note) {
-			return res.status(400).send("Please enter a note.");
-		}
-
-		// Validate the optional rating.
-		const ratingText =
-			typeof req.body.rating === "string" ? req.body.rating.trim() : "";
-
-		let rating = null;
-
-		if (ratingText !== "") {
-			rating = Number(ratingText);
-
-			if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
-				return res
-					.status(400)
-					.send("Rating must be a whole number from 1 to 5.");
-			}
+		// Something in the form needs correcting: show the form again.
+		if (checked.errors.note || checked.errors.rating) {
+			return res.status(400).render("edit-note", {
+				title: "Error: Edit note",
+				noteId: existingNote.id,
+				artworkTitle: existingNote.title,
+				form: noteFormValues(checked),
+			});
 		}
 
 		// Update the note in SQLite.
-		await db.updateNote(id, note, rating);
+		await db.updateNote(id, checked.note, checked.rating);
 
 		res.redirect("/collection?status=updated");
 	} catch (error) {
@@ -640,6 +638,34 @@ app.post("/collection/:id/edit", async (req, res, next) => {
 	}
 });
 
+/* ---------- Module E: Delete a note ---------- */
+// Deleting takes two steps, because a deleted note cannot be brought back.
+// This first step shows the note and asks the visitor to confirm.
+app.get("/collection/:id/delete", async (req, res, next) => {
+	try {
+		const id = req.params.id;
+
+		if (!/^\d+$/.test(id)) {
+			return renderNotFound(res);
+		}
+
+		const note = await db.getNoteById(id);
+
+		if (!note) {
+			return renderNotFound(res);
+		}
+
+		res.render("delete-note", {
+			title: "Delete note",
+			note: noteForPage(note),
+		});
+	} catch (error) {
+		next(error);
+	}
+});
+
+// The second step: the button on the confirmation page sends the request
+// here, and the note is removed (the DELETE part of CRUD).
 app.post("/collection/:id/delete", async (req, res, next) => {
 	try {
 		const id = req.params.id;
@@ -662,6 +688,7 @@ app.post("/collection/:id/delete", async (req, res, next) => {
 		next(error);
 	}
 });
+
 //Explore by Style Page
 // Curated art movements available on the Explore by Style page.
 const ART_STYLES = [
@@ -738,8 +765,6 @@ app.get("/styles", async (req, res) => {
 			artist: artwork.artist_title || "Artist unknown",
 			date: artwork.date_display,
 			imageUrl: buildImageUrl(artwork.image_id, 400),
-			altText:
-				(artwork.thumbnail && artwork.thumbnail.alt_text) || artwork.title,
 			galleryText: artwork.is_on_view
 				? artwork.gallery_title
 					? `On view in ${artwork.gallery_title}`
@@ -758,7 +783,10 @@ app.get("/styles", async (req, res) => {
 		}
 
 		res.render("styles", {
-			title: `Style: ${selectedStyle}`,
+			// "On view" narrows the list, so that view gets a title of its own.
+			title: onlyOnView
+				? `Style: ${selectedStyle}, on view`
+				: `Style: ${selectedStyle}`,
 			selectedStyle,
 			onlyOnView,
 			styleOptions,
@@ -788,6 +816,7 @@ app.get("/styles", async (req, res) => {
      POST /collection             save a note (uses db.createNote)
      GET  /collection/:id/edit    edit form for one note (uses db.getNoteById)
      POST /collection/:id/edit    update the note (uses db.updateNote)
+     GET  /collection/:id/delete  ask before deleting a note (uses db.getNoteById)
      POST /collection/:id/delete  delete the note (uses db.deleteNote)
      GET  /styles                 Explore by Style: browse works in one movement
      GET  /help                   Help: how to use the site

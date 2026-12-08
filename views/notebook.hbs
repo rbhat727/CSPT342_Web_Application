@@ -4,7 +4,7 @@
 <ul class="notes">
   {{#each notes}}
   <li class="note">
-    <img src="{{this.imageUrl}}" alt="{{this.altText}}" loading="lazy">
+    <img src="{{this.imageUrl}}" alt="" loading="lazy" onerror="this.onerror=null; this.src='/images/no-image.svg';">
     <div class="note-body">
       <h2><a href="/artwork/{{this.artworkId}}">{{this.title}}</a></h2>
       <p class="note-meta">{{this.artist}}</p>
@@ -12,10 +12,8 @@
       <p class="note-meta">{{this.ratingText}}</p>
       <p class="note-meta">Saved {{this.savedOn}}</p>
       <div class="note-actions">
-        <a class="button button-secondary" href="/collection/{{this.id}}/edit">Edit note</a>
-        <form action="/collection/{{this.id}}/delete" method="POST">
-          <button class="button-danger" type="submit">Delete note</button>
-        </form>
+        <a class="button button-secondary" href="/collection/{{this.id}}/edit">Edit note<span class="visually-hidden"> for {{this.title}}</span></a>
+        <a class="button button-danger" href="/collection/{{this.id}}/delete">Delete note<span class="visually-hidden"> for {{this.title}}</span></a>
       </div>
     </div>
   </li>
