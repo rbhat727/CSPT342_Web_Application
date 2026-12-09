@@ -64,7 +64,7 @@ The Art Institute API requires no key. The app sends the courtesy AIC-User-Agent
 
 ## Usability and Accessibility
 
-This section records how the site was reviewed against Nielsen's ten usability heuristics and WCAG 2.2 Level AA, what was found, and what was changed. It is kept up to date as the work continues. The latest full pass was on December 7, 2026.
+This section records how the site was reviewed against Nielsen's ten usability heuristics and WCAG 2.2 Level AA, what was found, and what was changed. It is kept up to date as the work continues. The latest full pass was on December 9, 2026.
 
 ### Method
 
@@ -94,13 +94,13 @@ The four task flows in the next table were walked from start to finish.
 
 **A second reviewer.** On December 6 another member of the team ran WAVE on seven pages of the live site, checked the result pages at 200% zoom, saved a note from a phone, and read the wording of every page. Those findings are issues 29, 30 and 32.
 
-**Hands-on testing.** On December 8 a third member tested the live site in Safari with the keyboard alone, with VoiceOver, at 200% zoom, and with unusual input. The results are under "Hands-on checks", and the one fault found is issue 34.
+**Hands-on testing.** On December 8 a third member tested the live site in Safari with the keyboard alone, with VoiceOver, at 200% zoom, and with unusual input. The results are under "Hands-on checks", and the one fault found is issue 34. A final pass in Chrome, Safari and Firefox followed on December 9.
 
 **Keeping the record.** To add a finding, add a row to the issues table with the next number, the page or flow, the heuristic number, and the WCAG criterion if one applies. When it is fixed, change its status to "Fixed" with the commit's short id.
 
 ### Task flows
 
-| # | Flow | Path | State on December 7 |
+| # | Flow | Path | State on December 9 |
 | --- | --- | --- | --- |
 | A | Find an artwork and save a note | Home > Search > a result > Artwork > "Save to My Notebook" > My Notebook | Works; ends with "Note saved." A note that fails a check comes back on the form, with the message beside the field |
 | B | Change a note | My Notebook > "Edit note" > "Save changes" > My Notebook | Works; ends with "Note updated." Errors are handled as in flow A |
@@ -240,18 +240,37 @@ Criteria about audio, video, time limits, motion, dragging (2.5.7) and signing i
 - The W3C info lines were trailing slashes on `<meta>`, `<link>` and `<img>` tags, since removed.
 - The WAVE alert was "Possible heading" on the site name. The site name is not a section heading, so it stays out of the heading outline; it now sits in a plain block (issue 12).
 
-**After** the changes so far (December 7, 2026, commit `721a73a`), on a local copy:
+**After** the changes (live site, December 9, 2026, commit `0aeb2d0`):
+
+| Page | W3C checker: errors / warnings / info | WAVE: errors / contrast errors / alerts | PageSpeed, mobile: performance / accessibility / best practices / SEO |
+| --- | --- | --- | --- |
+| Home | 0 / 0 / 0 | 0 / 0 / 0 | 99 / 100 / 100 / 100 |
+| Search results | 0 / 0 / 0 | 0 / 0 / 0 | 100 / 100 / 100 / 100 |
+| Artwork | 0 / 0 / 0 | 0 / 0 / 1 | 99 / 100 / 100 / 100 |
+| My Notebook | 0 / 0 / 0 | 0 / 0 / 0 | not run |
+| Edit note | 0 / 0 / 0 | 0 / 0 / 0 | not run |
+| Delete note | 0 / 0 / 0 | 0 / 0 / 0 | not run |
+| Explore by Style, Impressionism, on view | 0 / 0 / 0 | 0 / 0 / 0 | not run |
+| Explore by Style, Baroque, on view | 0 / 0 / 0 | 0 / 0 / 0 | not run |
+| Help | 0 / 0 / 0 | 0 / 0 / 0 | not run |
+
+- The one WAVE alert is "Long alternative text" on the artwork page's main image, which is accepted (issue 32).
+- WAVE's own score is 10 out of 10 on all nine pages.
+- Home's SEO score rose from 91 to 100 once each page had a description (issue 16).
+- PageSpeed was run on the three pages a visitor meets first.
+
+The same commit, on a local copy:
 
 | Check | Result |
 | --- | --- |
-| W3C checker, same version, on 22 page states | 0 errors, 0 warnings, 0 info lines |
+| W3C checker, same version, on 23 page states, error states included | 0 errors, 0 warnings, 0 info lines |
 | axe-core in Chrome, WCAG 2.2 A and AA rules, 29 page states at three widths | No failures |
 | Sideways scrolling, target size and text spacing tests | Pass on every page at every width |
 | Keyboard walk | "Skip to main content" is the first stop on every page; every stop shows the outline |
 | The four task flows, clicked through in Chrome | 17 of 17 steps pass |
 | Screenshots of the result pages, My Notebook and Home, before and after the December 7 changes | Identical at all three widths |
 
-WAVE on the live site:
+WAVE on the live site while the work was under way:
 
 | Date | Page | Errors / contrast errors / alerts | What the alerts were |
 | --- | --- | --- | --- |
@@ -264,13 +283,11 @@ WAVE on the live site:
 | December 7, evening | Explore by Style, Baroque, on view | 0 / 0 / 0 | None |
 
 - The "Possible heading" alert of the "before" run has not returned on any page.
-- WAVE's own score for both result pages on the evening of December 7 was 10 out of 10.
 - At 200% zoom the result lists go from three columns to two, and to one at phone width, with nothing cut off.
-- PageSpeed has not been rerun since the "before" set.
 
 ### Hands-on checks
 
-A third member of the team tested the live site by hand on December 8, 2026, in Safari on macOS. One fault was found and fixed (issue 34).
+A third member of the team tested the live site by hand on December 8, 2026, in Safari on macOS. One fault was found and fixed (issue 34). A final pass in three browsers followed on December 9.
 
 #### Keyboard only
 
@@ -333,6 +350,15 @@ The following input cases were tested:
 | Search using an accented character (Cézanne) | Pass: results displayed correctly |
 
 **Result:** The app handled all tested inputs as expected.
+
+#### Final pass, December 9
+
+| Browser | What was done | Result |
+| --- | --- | --- |
+| Chrome | With the keyboard alone: the skip link; a search; a save that fails and then succeeds; an edit that fails and then succeeds; "Keep this note" and "Delete this note"; the Back button after a delete; Explore by Style with the on-view box; scrolling the data box | Pass |
+| Safari with VoiceOver | Landmarks and headings from the rotor; the open page announced in the menu; the summary and the field's message after a failed save; "Note saved."; the Delete page | Pass |
+| Firefox | Save, edit and delete; Help and My Notebook with only the text enlarged | Pass |
+| Chrome, local copy with the network off | Search, Explore by Style and saving a note while the museum cannot be reached: each shows its message, and the unsaved note is kept | Pass |
 
 ### Semantics and ARIA
 
