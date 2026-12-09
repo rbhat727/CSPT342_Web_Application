@@ -1,6 +1,16 @@
 <h1>Note not saved</h1>
 
-{{#if noArtwork}}
+{{#if needLogin}}
+<p role="alert">You are not logged in, so your note could not be saved.</p>
+
+{{#if form.note}}
+<p>Here is what you wrote. Copy it before you log in, then paste it into the note box:</p>
+
+<p class="note-text">{{form.note}}</p>
+{{/if}}
+
+<p><a class="button" href="{{loginLink}}">Log in and return to the artwork</a></p>
+{{else}}{{#if noArtwork}}
 <p role="alert">This note is not attached to an artwork, so it could not be saved.</p>
 
 {{#if form.note}}
@@ -27,4 +37,4 @@
 </form>
 
 <p><a href="/artwork/{{artworkId}}">Return to the artwork</a></p>
-{{/if}}
+{{/if}}{{/if}}

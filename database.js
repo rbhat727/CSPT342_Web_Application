@@ -26,12 +26,27 @@ const db = new sqlite3.Database(
 // Run statements one at a time, in the order they are issued.
 db.serialize();
 
+/* ---------- QUERY: create the users table (runs at startup) ---------- */
+// One row per account. The password itself is never stored, only a hash of it
+// (see the Register route in app.js). COLLATE NOCASE makes "Ada" and "ada" the
+// same name, so two people cannot hold names that differ only by capitals.
+db.run(`
+  CREATE TABLE IF NOT EXISTS users (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    username      TEXT    NOT NULL UNIQUE COLLATE NOCASE,
+    password_hash TEXT    NOT NULL,
+    created_at    TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP
+  )
+`);
+
 /* ---------- QUERY: create the notes table (runs at startup) ---------- */
 // IF NOT EXISTS leaves an existing table and its data untouched.
 // rating may be empty, or a whole number from 1 to 5.
+// user_id says whose note it is: the id of a row in the users table.
 db.run(`
   CREATE TABLE IF NOT EXISTS notes (
     id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id    INTEGER REFERENCES users(id),
     artwork_id INTEGER NOT NULL,
     title      TEXT    NOT NULL,
     artist     TEXT,
@@ -41,6 +56,20 @@ db.run(`
     created_at TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP
   )
 `);
+
+/* ---------- QUERY: add the owner column to an older notes table ---------- */
+// A database file made before accounts existed has a notes table without
+// user_id. CREATE TABLE IF NOT EXISTS leaves that table as it is, so the
+// column is added here when it is missing.
+db.all(`PRAGMA table_info(notes)`, (err, columns) => {
+  if (err) {
+    console.error('Could not read the notes table:', err.message);
+    process.exit(1);
+  }
+  if (!columns.some((column) => column.name === 'user_id')) {
+    db.run(`ALTER TABLE notes ADD COLUMN user_id INTEGER REFERENCES users(id)`);
+  }
+});
 
 /* ---------- Helpers ---------- */
 // sqlite3 reports results through callbacks. These three helpers wrap its
@@ -75,50 +104,54 @@ function get(sql, params = []) {
 }
 
 /* ---------- QUERY 1: CREATE - save a new note ---------- */
-// entry is an object: { artworkId, title, artist, imageId, note, rating }
+// entry is an object: { userId, artworkId, title, artist, imageId, note, rating }
 // Resolves with { id, changes }, where id is the new note's id.
 function createNote(entry) {
   return run(
-    `INSERT INTO notes (artwork_id, title, artist, image_id, note, rating)
-     VALUES (?, ?, ?, ?, ?, ?)`,
-    [entry.artworkId, entry.title, entry.artist, entry.imageId, entry.note, entry.rating]
+    `INSERT INTO notes (user_id, artwork_id, title, artist, image_id, note, rating)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    [entry.userId, entry.artworkId, entry.title, entry.artist, entry.imageId, entry.note, entry.rating]
   );
 }
 
-/* ---------- QUERY 2: RETRIEVE - list every note, newest first ---------- */
-function getAllNotes() {
+/* ---------- QUERY 2: RETRIEVE - list one user's notes, newest first ---------- */
+function getNotesByUser(userId) {
   return all(
     `SELECT id, artwork_id, title, artist, image_id, note, rating, created_at
      FROM notes
-     ORDER BY created_at DESC, id DESC`
+     WHERE user_id = ?
+     ORDER BY created_at DESC, id DESC`,
+    [userId]
   );
 }
 
-/* ---------- QUERY 3: RETRIEVE - fetch one note by its id ---------- */
-// Resolves with the row, or undefined when no note has that id.
-function getNoteById(id) {
+/* ---------- QUERY 3: RETRIEVE - fetch one of a user's notes by its id ---------- */
+// Resolves with the row, or undefined when that user has no note with that id.
+// Asking for the owner as well as the id is what keeps one user from opening
+// another user's note by typing its number into the address.
+function getNoteById(id, userId) {
   return get(
     `SELECT id, artwork_id, title, artist, image_id, note, rating, created_at
      FROM notes
-     WHERE id = ?`,
-    [id]
+     WHERE id = ? AND user_id = ?`,
+    [id, userId]
   );
 }
 
 /* ---------- QUERY 4: UPDATE - change a note's text and rating ---------- */
-// Resolves with { changes }, which is 1 when the note existed.
-function updateNote(id, note, rating) {
+// Resolves with { changes }, which is 1 when the note existed and was the user's.
+function updateNote(id, userId, note, rating) {
   return run(
     `UPDATE notes
      SET note = ?, rating = ?
-     WHERE id = ?`,
-    [note, rating, id]
+     WHERE id = ? AND user_id = ?`,
+    [note, rating, id, userId]
   );
 }
 
-/* ---------- QUERY 5: DELETE - remove one note ---------- */
-function deleteNote(id) {
-  return run(`DELETE FROM notes WHERE id = ?`, [id]);
+/* ---------- QUERY 5: DELETE - remove one of a user's notes ---------- */
+function deleteNote(id, userId) {
+  return run(`DELETE FROM notes WHERE id = ? AND user_id = ?`, [id, userId]);
 }
 
 /* ---------- QUERY 6: DELETE - remove every note (used by reset-db.js) ---------- */
@@ -126,6 +159,47 @@ function deleteNote(id) {
 async function deleteAllNotes() {
   await run(`DELETE FROM notes`);
   await run(`DELETE FROM sqlite_sequence WHERE name = 'notes'`);
+}
+
+/* ---------- QUERY 7: CREATE - add a new user ---------- */
+// passwordHash is the hash made by bcrypt, never the password itself.
+// Resolves with { id, changes }, where id is the new user's id.
+// Rejects if the username is already taken (the UNIQUE rule on the column).
+function createUser(username, passwordHash) {
+  return run(
+    `INSERT INTO users (username, password_hash)
+     VALUES (?, ?)`,
+    [username, passwordHash]
+  );
+}
+
+/* ---------- QUERY 8: RETRIEVE - find a user by username ---------- */
+// Used when someone logs in, and to see whether a new name is free.
+function getUserByUsername(username) {
+  return get(
+    `SELECT id, username, password_hash
+     FROM users
+     WHERE username = ?`,
+    [username]
+  );
+}
+
+/* ---------- QUERY 9: RETRIEVE - find a user by id ---------- */
+// Used on every request from a logged-in visitor: the session remembers only
+// the id, and this fetches the name that goes with it.
+function getUserById(id) {
+  return get(
+    `SELECT id, username
+     FROM users
+     WHERE id = ?`,
+    [id]
+  );
+}
+
+/* ---------- QUERY 10: DELETE - remove every user (used by reset-db.js) ---------- */
+async function deleteAllUsers() {
+  await run(`DELETE FROM users`);
+  await run(`DELETE FROM sqlite_sequence WHERE name = 'users'`);
 }
 
 // Close the database file. Used by scripts that finish and exit.
@@ -137,10 +211,14 @@ function close() {
 
 module.exports = {
   createNote,
-  getAllNotes,
+  getNotesByUser,
   getNoteById,
   updateNote,
   deleteNote,
   deleteAllNotes,
+  createUser,
+  getUserByUsername,
+  getUserById,
+  deleteAllUsers,
   close
 };

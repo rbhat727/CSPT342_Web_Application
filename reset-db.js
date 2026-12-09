@@ -1,8 +1,14 @@
-// Resets notebook.db to three sample notes.
+// Resets notebook.db to one demo account holding three sample notes.
 // Run with:  npm run reset-db
-// Warning: this removes every note currently in the database.
+// Warning: this removes every account and every note currently in the database.
 
+const bcrypt = require('bcryptjs');
 const db = require('./database');
+
+// The demo account lets anyone look around without registering. Its name and
+// password are public on purpose: they are printed on the Log in page.
+const DEMO_USERNAME = 'demo';
+const DEMO_PASSWORD = 'gallery-demo';
 
 const samples = [
   {
@@ -33,13 +39,18 @@ const samples = [
 
 async function reset() {
   await db.deleteAllNotes();
+  await db.deleteAllUsers();
+
+  // Store a hash of the demo password, as the Register route does.
+  const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 10);
+  const demo = await db.createUser(DEMO_USERNAME, passwordHash);
 
   for (const sample of samples) {
-    await db.createNote(sample);
+    await db.createNote({ ...sample, userId: demo.id });
   }
 
-  const notes = await db.getAllNotes();
-  console.log(`notebook.db now holds ${notes.length} sample notes.`);
+  const notes = await db.getNotesByUser(demo.id);
+  console.log(`notebook.db now holds the "${DEMO_USERNAME}" account with ${notes.length} sample notes.`);
   await db.close();
 }
 

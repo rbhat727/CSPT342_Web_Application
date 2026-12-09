@@ -24,6 +24,17 @@
 					<li><a href="/styles"{{#if nav.styles}} aria-current="page"{{/if}}>Explore by Style</a></li>
 					<li><a href="/collection"{{#if nav.notebook}} aria-current="page"{{/if}}{{#if nav.notebookSection}} aria-current="true"{{/if}}>My Notebook</a></li>
 					<li><a href="/help"{{#if nav.help}} aria-current="page"{{/if}}>Help</a></li>
+					{{#if currentUser}}
+					<li class="nav-account nav-user">Logged in as {{currentUser.username}}</li>
+					<li>
+						<form action="/logout" method="POST">
+							<button class="nav-button" type="submit">Log out</button>
+						</form>
+					</li>
+					{{else}}
+					<li class="nav-account"><a href="/login"{{#if nav.login}} aria-current="page"{{/if}}>Log in</a></li>
+					<li><a href="/register"{{#if nav.register}} aria-current="page"{{/if}}>Register</a></li>
+					{{/if}}
 				</ul>
 			</nav>
 		</header>

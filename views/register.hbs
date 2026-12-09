@@ -1,0 +1,41 @@
+<h1>Register</h1>
+
+<p>An account gives you a notebook of your own. Only you can see the notes in it.</p>
+
+{{#if form.usernameError}}
+<p role="alert">Your account was not created. Please correct what is marked "Error" below.</p>
+{{else}}{{#if form.passwordError}}
+<p role="alert">Your account was not created. Please correct what is marked "Error" below.</p>
+{{/if}}{{/if}}
+
+<form class="form-stack" action="/register" method="POST">
+  <label for="username">Username</label>
+  {{#if form.usernameError}}
+  <input type="text" id="username" name="username" value="{{form.username}}" maxlength="30" required
+    autocomplete="username" autocapitalize="none" spellcheck="false" aria-invalid="true"
+    aria-describedby="username-error username-help" autofocus>
+  <p class="form-error" id="username-error">Error: {{form.usernameError}}</p>
+  {{else}}
+  <input type="text" id="username" name="username" value="{{form.username}}" maxlength="30" required
+    autocomplete="username" autocapitalize="none" spellcheck="false" aria-describedby="username-help">
+  {{/if}}
+  <p class="form-help" id="username-help">3 to 30 characters: letters, numbers, full stops, hyphens and underscores.</p>
+
+  <label for="password">Password</label>
+  {{#if form.passwordError}}
+  <input type="password" id="password" name="password" maxlength="72" required autocomplete="new-password"
+    aria-invalid="true" aria-describedby="password-error password-help"{{#if form.focusPassword}} autofocus{{/if}}>
+  <p class="form-error" id="password-error">Error: {{form.passwordError}}</p>
+  {{else}}
+  <input type="password" id="password" name="password" maxlength="72" required autocomplete="new-password"
+    aria-describedby="password-help">
+  {{/if}}
+  <p class="form-help" id="password-help">At least 8 characters. You can paste it or let your browser suggest one.</p>
+
+  <button type="submit">Create account</button>
+</form>
+
+<p>Already have an account? <a href="/login">Log in</a>.</p>
+
+<p class="form-help">This is a student project. Accounts and notes are cleared whenever the site restarts, so do not
+  use a password you use anywhere else.</p>

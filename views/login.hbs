@@ -1,0 +1,39 @@
+<h1>Log in</h1>
+
+{{#if sentHere}}
+<p>Log in to continue. You will be taken to the page you asked for.</p>
+{{/if}}
+
+{{#if form.error}}
+<p role="alert" id="login-error">Error: {{form.error}}</p>
+{{/if}}
+
+<form class="form-stack" action="/login" method="POST">
+  <input type="hidden" name="next" value="{{returnPath}}">
+
+  <label for="username">Username</label>
+  {{#if form.error}}
+  <input type="text" id="username" name="username" value="{{form.username}}" maxlength="30" required
+    autocomplete="username" autocapitalize="none" spellcheck="false" aria-describedby="login-error" autofocus>
+  {{else}}
+  <input type="text" id="username" name="username" value="{{form.username}}" maxlength="30" required
+    autocomplete="username" autocapitalize="none" spellcheck="false">
+  {{/if}}
+
+  <label for="password">Password</label>
+  {{#if form.error}}
+  <input type="password" id="password" name="password" maxlength="72" required autocomplete="current-password"
+    aria-describedby="login-error">
+  {{else}}
+  <input type="password" id="password" name="password" maxlength="72" required autocomplete="current-password">
+  {{/if}}
+
+  <button type="submit">Log in</button>
+</form>
+
+<p>New here? Select "Register" in the menu to create an account.</p>
+
+<h2>Just looking?</h2>
+
+<p>Use the demo account to see a notebook with three notes already in it: username <strong>{{demo.username}}</strong>,
+  password <strong>{{demo.password}}</strong>.</p>

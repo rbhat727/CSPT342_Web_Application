@@ -6,6 +6,14 @@ const path = require("path");
 const express = require("express");
 const hbs = require("hbs");
 
+// Accounts: sessions remember who is logged in, Passport checks a username
+// and password, and bcrypt turns a password into a hash for safe keeping.
+const session = require("express-session");
+const MemoryStore = require("memorystore")(session);
+const passport = require("passport");
+const LocalStrategy = require("passport-local").Strategy;
+const bcrypt = require("bcryptjs");
+
 // Our own database functions (see database.js).
 const db = require("./database");
 
@@ -57,6 +65,109 @@ app.use((req, res, next) => {
 	next();
 });
 
+/* ---------- Sessions and Passport ---------- */
+
+// Heroku sets NODE_ENV to "production"; on our own computers it is not set.
+const inProduction = process.env.NODE_ENV === "production";
+
+// The session secret signs the cookie so that a visitor cannot forge one. On
+// the hosted site it comes from a setting (SESSION_SECRET) and is never
+// written in the code. On our own computers a fixed stand-in is enough.
+const sessionSecret =
+	process.env.SESSION_SECRET ||
+	(inProduction ? "" : "for-development-only-not-a-secret");
+
+if (!sessionSecret) {
+	console.error("SESSION_SECRET is not set. The app cannot start without it.");
+	process.exit(1);
+}
+
+// Heroku passes each request through its own router before it reaches us.
+// This tells Express to trust what that router says about the connection, so
+// the "secure" cookie below is sent over https.
+if (inProduction) {
+	app.set("trust proxy", 1);
+}
+
+// A session is a small record kept on the server for each visitor. The
+// browser holds only a signed cookie with the record's id.
+//   httpOnly  scripts on the page cannot read the cookie
+//   sameSite  the cookie is not sent with form posts from other websites
+//   secure    on the hosted site, the cookie travels only over https
+// Sessions are kept in memory, so everyone is logged out when the app restarts.
+app.use(
+	session({
+		name: "notebook.sid",
+		secret: sessionSecret,
+		resave: false,
+		saveUninitialized: false,
+		store: new MemoryStore({ checkPeriod: 24 * 60 * 60 * 1000 }),
+		cookie: {
+			httpOnly: true,
+			sameSite: "lax",
+			secure: inProduction,
+			maxAge: 7 * 24 * 60 * 60 * 1000,
+		},
+	}),
+);
+
+app.use(passport.initialize());
+app.use(passport.session());
+
+// How Passport checks a username and password (its "local" strategy).
+// done(null, user) means the visitor is who they say; done(null, false)
+// means the name or the password did not match.
+passport.use(
+	new LocalStrategy(async (username, password, done) => {
+		try {
+			// Accept the two values only as ordinary text.
+			if (typeof username !== "string" || typeof password !== "string") {
+				return done(null, false);
+			}
+
+			const user = await db.getUserByUsername(username.trim());
+
+			if (!user) {
+				return done(null, false);
+			}
+
+			// bcrypt hashes the typed password the same way and compares.
+			const matches = await bcrypt.compare(password, user.password_hash);
+			return done(null, matches ? user : false);
+		} catch (error) {
+			return done(error);
+		}
+	}),
+);
+
+// What is kept in the session: only the user's id.
+passport.serializeUser((user, done) => {
+	done(null, user.id);
+});
+
+// On each later request, turn that id back into the user. If the account no
+// longer exists, the visitor is treated as logged out.
+passport.deserializeUser(async (id, done) => {
+	try {
+		const user = await db.getUserById(id);
+		done(null, user || false);
+	} catch (error) {
+		done(error);
+	}
+});
+
+// Let every page know who is logged in, so the menu can show the right links.
+// A page built for a logged-in user carries that user's name, and sometimes
+// their notes. "no-store" tells the browser not to keep a copy, so the Back
+// button cannot show the page again after the user has logged out.
+app.use((req, res, next) => {
+	res.locals.currentUser = req.user ? { username: req.user.username } : null;
+	if (req.user) {
+		res.set("Cache-Control", "no-store");
+	}
+	next();
+});
+
 // Tell the layout which menu item belongs to the page being shown, so the
 // menu can mark it. "notebookSection" covers pages inside My Notebook, such
 // as the edit form. An address works with or without a final slash, so the
@@ -72,6 +183,8 @@ app.use((req, res, next) => {
 		notebook: page === "/collection" && req.method === "GET",
 		notebookSection: page.startsWith("/collection/"),
 		help: page === "/help",
+		login: page === "/login",
+		register: page === "/register",
 	};
 	next();
 });
@@ -110,6 +223,16 @@ const MAX_QUERY_LENGTH = 100;
 
 // Longest note we accept. The note boxes have the same limit.
 const MAX_NOTE_LENGTH = 1000;
+
+// Limits for a new account. bcrypt reads only the first 72 characters of a
+// password, so longer ones are refused rather than silently cut short.
+const MIN_USERNAME_LENGTH = 3;
+const MAX_USERNAME_LENGTH = 30;
+const MIN_PASSWORD_LENGTH = 8;
+const MAX_PASSWORD_LENGTH = 72;
+
+// The demo account made by reset-db.js. Its name and password are public.
+const DEMO_ACCOUNT = { username: "demo", password: "gallery-demo" };
 
 // Base address for artwork images. Every API response includes the current
 // value, so we update this whenever we hear from the API.
@@ -330,6 +453,72 @@ function renderNotFound(res) {
 	res.status(404).render("404", { title: "Page not found" });
 }
 
+// Check the username and password that arrive from the Register form.
+// Gives back the tidied username and a message for each field that failed.
+function checkRegisterForm(body) {
+	const errors = {};
+	const username =
+		typeof body.username === "string" ? body.username.trim() : "";
+	const password = typeof body.password === "string" ? body.password : "";
+
+	if (
+		username.length < MIN_USERNAME_LENGTH ||
+		username.length > MAX_USERNAME_LENGTH
+	) {
+		errors.username = `Choose a username of ${MIN_USERNAME_LENGTH} to ${MAX_USERNAME_LENGTH} characters.`;
+	} else if (!/^[A-Za-z0-9._-]+$/.test(username)) {
+		errors.username =
+			"Use only letters, numbers, full stops, hyphens and underscores.";
+	}
+
+	if (password.length < MIN_PASSWORD_LENGTH) {
+		errors.password = `Choose a password of at least ${MIN_PASSWORD_LENGTH} characters.`;
+	} else if (password.length > MAX_PASSWORD_LENGTH) {
+		errors.password = `Choose a password of ${MAX_PASSWORD_LENGTH} characters or fewer.`;
+	}
+
+	return { username, password, errors };
+}
+
+// Where to send a visitor after logging in. The Log in page can be handed an
+// address to return to (for example the artwork they were looking at). Only
+// an address inside this site is accepted, so the form cannot be used to send
+// someone to another website.
+function safeReturnPath(value) {
+	if (
+		typeof value === "string" &&
+		value.length <= 200 &&
+		/^\/[A-Za-z0-9/_?=&%.-]*$/.test(value) &&
+		!value.startsWith("//")
+	) {
+		return value;
+	}
+	return "/collection";
+}
+
+// Guard for pages that need an account. A logged-in visitor passes straight
+// through. Anyone else is sent to the Log in page, which brings them back to
+// the page they asked for once they have logged in.
+function requireLogin(req, res, next) {
+	if (req.isAuthenticated()) {
+		return next();
+	}
+
+	if (req.method === "GET") {
+		return res.redirect(`/login?next=${encodeURIComponent(req.originalUrl)}`);
+	}
+
+	res.redirect("/login");
+}
+
+// Log a visitor in. Passport's req.login() takes a callback; this wraps it in
+// a Promise so that routes can use "await".
+function logIn(req, user) {
+	return new Promise((resolve, reject) => {
+		req.login(user, (error) => (error ? reject(error) : resolve()));
+	});
+}
+
 /* ---------- Routes ---------- */
 
 // Home page
@@ -486,9 +675,150 @@ app.get("/api/artworks/:id", async (req, res) => {
 	res.json(artwork);
 });
 
-// My Notebook: list every saved note (the RETRIEVE part of CRUD).
-app.get("/collection", async (req, res) => {
-	const rows = await db.getAllNotes();
+/* ---------- Accounts: register, log in, log out ---------- */
+
+// The Register form.
+app.get("/register", (req, res) => {
+	if (req.isAuthenticated()) {
+		return res.redirect("/collection");
+	}
+
+	res.render("register", { title: "Register", form: {} });
+});
+
+// The Register form sends the new username and password here. The password
+// is hashed before it is stored, the new user is logged in at once, and the
+// Welcome page opens.
+app.post("/register", async (req, res, next) => {
+	try {
+		const checked = checkRegisterForm(req.body);
+
+		// A name that passed its checks must also be free.
+		if (!checked.errors.username) {
+			const taken = await db.getUserByUsername(checked.username);
+			if (taken) {
+				checked.errors.username = "That username is taken. Choose another.";
+			}
+		}
+
+		// Something needs correcting: show the form again. The username is put
+		// back; the password never is.
+		if (checked.errors.username || checked.errors.password) {
+			return res.status(400).render("register", {
+				title: "Error: Register",
+				form: {
+					username: checked.username,
+					usernameError: checked.errors.username,
+					passwordError: checked.errors.password,
+					focusPassword: Boolean(
+						checked.errors.password && !checked.errors.username,
+					),
+				},
+			});
+		}
+
+		// 10 is the "cost": how much work bcrypt does to make the hash. More
+		// work makes stolen hashes slower to guess.
+		const passwordHash = await bcrypt.hash(checked.password, 10);
+		const created = await db.createUser(checked.username, passwordHash);
+
+		await logIn(req, { id: created.id, username: checked.username });
+
+		res.redirect("/welcome");
+	} catch (error) {
+		next(error);
+	}
+});
+
+// The Welcome page, shown once a new account has been made. It leads into
+// My Notebook, the user's own page.
+app.get("/welcome", requireLogin, (req, res) => {
+	res.render("welcome", { title: "Welcome", username: req.user.username });
+});
+
+// The Log in form. "next" is the page to return to afterwards, if any.
+app.get("/login", (req, res) => {
+	const returnPath = safeReturnPath(req.query.next);
+
+	if (req.isAuthenticated()) {
+		return res.redirect(returnPath);
+	}
+
+	res.render("login", {
+		title: "Log in",
+		returnPath,
+		// Say why the page appeared when the visitor was sent here by a link
+		// to a page that needs an account.
+		sentHere: typeof req.query.next === "string",
+		demo: DEMO_ACCOUNT,
+		form: {},
+	});
+});
+
+// The Log in form sends the username and password here. Passport checks
+// them with the strategy defined near the top of this file.
+app.post("/login", (req, res, next) => {
+	const returnPath = safeReturnPath(req.body.next);
+	const typedName =
+		typeof req.body.username === "string" ? req.body.username.trim() : "";
+
+	passport.authenticate("local", async (error, user) => {
+		try {
+			if (error) {
+				throw error;
+			}
+
+			// No match. The message does not say which of the two was wrong, so
+			// it cannot be used to find out which usernames exist.
+			if (!user) {
+				return res.status(401).render("login", {
+					title: "Error: Log in",
+					returnPath,
+					demo: DEMO_ACCOUNT,
+					form: {
+						username: typedName.slice(0, MAX_USERNAME_LENGTH),
+						error:
+							"That username and password do not match. Check both and try again.",
+					},
+				});
+			}
+
+			await logIn(req, user);
+			res.redirect(returnPath);
+		} catch (failure) {
+			next(failure);
+		}
+	})(req, res, next);
+});
+
+// Log out. This is a POST, sent by the button in the menu, because a link
+// must never change anything. The visitor is then sent to a page that says
+// they are logged out.
+app.post("/logout", (req, res, next) => {
+	req.logout((error) => {
+		if (error) {
+			return next(error);
+		}
+		res.redirect("/logged-out");
+	});
+});
+
+// The page shown after logging out.
+app.get("/logged-out", (req, res) => {
+	if (req.isAuthenticated()) {
+		return res.redirect("/collection");
+	}
+
+	res.render("logged-out", {
+		title: "Logged out",
+		notice: "You are logged out.",
+	});
+});
+
+// My Notebook: list the logged-in user's saved notes (the RETRIEVE part of
+// CRUD). This is each user's own page; nobody else can see it.
+app.get("/collection", requireLogin, async (req, res) => {
+	const rows = await db.getNotesByUser(req.user.id);
 	const notice = noticeFor(req.query.status);
 
 	res.render("notebook", {
@@ -497,6 +827,7 @@ app.get("/collection", async (req, res) => {
 		title: notice ? `${notice.replace(/\.$/, "")}: My Notebook` : "My Notebook",
 		notes: rows.map(noteForPage),
 		notice,
+		username: req.user.username,
 	});
 });
 
@@ -512,6 +843,20 @@ app.post("/collection", async (req, res, next) => {
 			typeof req.body.artworkId === "string" ? req.body.artworkId.trim() : "";
 
 		const checked = checkNoteForm(req.body);
+
+		// Saving needs an account. A visitor whose session ended while they were
+		// writing is shown what they wrote, so it is not lost, and a way to log
+		// in and return to the artwork.
+		if (!req.isAuthenticated()) {
+			return res.status(401).render("note-not-saved", {
+				title: "Error: Note not saved",
+				needLogin: true,
+				loginLink: isValidArtworkId(artworkId)
+					? `/login?next=${encodeURIComponent(`/artwork/${artworkId}`)}`
+					: "/login",
+				form: noteFormValues(checked),
+			});
+		}
 
 		// Without a usable artwork id there is no page to return to.
 		if (!isValidArtworkId(artworkId)) {
@@ -553,6 +898,7 @@ app.post("/collection", async (req, res, next) => {
 
 		// Save the note using our existing database function.
 		await db.createNote({
+			userId: req.user.id,
 			artworkId: artwork.id,
 			title: artwork.title,
 			artist: artwork.artist_title || "Artist unknown",
@@ -571,7 +917,7 @@ app.post("/collection", async (req, res, next) => {
 /* ---------- Module D: Change a note ---------- */
 // The edit form for one saved note, with the note's present text and rating
 // already filled in.
-app.get("/collection/:id/edit", async (req, res, next) => {
+app.get("/collection/:id/edit", requireLogin, async (req, res, next) => {
 	try {
 		const id = req.params.id;
 
@@ -579,7 +925,7 @@ app.get("/collection/:id/edit", async (req, res, next) => {
 			return renderNotFound(res);
 		}
 
-		const note = await db.getNoteById(id);
+		const note = await db.getNoteById(id, req.user.id);
 
 		if (!note) {
 			return renderNotFound(res);
@@ -603,7 +949,7 @@ app.get("/collection/:id/edit", async (req, res, next) => {
 // The edit form sends its changes here (the UPDATE part of CRUD). The same
 // checks apply as when a note is first saved. If one fails, the form comes
 // back with the visitor's text still in it and a message beside the field.
-app.post("/collection/:id/edit", async (req, res, next) => {
+app.post("/collection/:id/edit", requireLogin, async (req, res, next) => {
 	try {
 		const id = req.params.id;
 
@@ -611,8 +957,8 @@ app.post("/collection/:id/edit", async (req, res, next) => {
 			return renderNotFound(res);
 		}
 
-		// Make sure this note exists.
-		const existingNote = await db.getNoteById(id);
+		// Make sure this note exists and belongs to this user.
+		const existingNote = await db.getNoteById(id, req.user.id);
 
 		if (!existingNote) {
 			return renderNotFound(res);
@@ -631,7 +977,7 @@ app.post("/collection/:id/edit", async (req, res, next) => {
 		}
 
 		// Update the note in SQLite.
-		await db.updateNote(id, checked.note, checked.rating);
+		await db.updateNote(id, req.user.id, checked.note, checked.rating);
 
 		res.redirect("/collection?status=updated");
 	} catch (error) {
@@ -642,7 +988,7 @@ app.post("/collection/:id/edit", async (req, res, next) => {
 /* ---------- Module E: Delete a note ---------- */
 // Deleting takes two steps, because a deleted note cannot be brought back.
 // This first step shows the note and asks the visitor to confirm.
-app.get("/collection/:id/delete", async (req, res, next) => {
+app.get("/collection/:id/delete", requireLogin, async (req, res, next) => {
 	try {
 		const id = req.params.id;
 
@@ -650,7 +996,7 @@ app.get("/collection/:id/delete", async (req, res, next) => {
 			return renderNotFound(res);
 		}
 
-		const note = await db.getNoteById(id);
+		const note = await db.getNoteById(id, req.user.id);
 
 		if (!note) {
 			return renderNotFound(res);
@@ -667,7 +1013,7 @@ app.get("/collection/:id/delete", async (req, res, next) => {
 
 // The second step: the button on the confirmation page sends the request
 // here, and the note is removed (the DELETE part of CRUD).
-app.post("/collection/:id/delete", async (req, res, next) => {
+app.post("/collection/:id/delete", requireLogin, async (req, res, next) => {
 	try {
 		const id = req.params.id;
 
@@ -675,14 +1021,14 @@ app.post("/collection/:id/delete", async (req, res, next) => {
 			return renderNotFound(res);
 		}
 
-		// Check that the note exists before deleting it.
-		const note = await db.getNoteById(id);
+		// Check that the note exists and belongs to this user before deleting it.
+		const note = await db.getNoteById(id, req.user.id);
 
 		if (!note) {
 			return renderNotFound(res);
 		}
 
-		await db.deleteNote(id);
+		await db.deleteNote(id, req.user.id);
 
 		res.redirect("/collection?status=deleted");
 	} catch (error) {
@@ -813,7 +1159,15 @@ app.get("/styles", async (req, res) => {
      GET  /search                 search the Art Institute API, show results
      GET  /artwork/:id            one artwork from the API, with the Save form
      GET  /api/artworks/:id       return one artwork's API data as JSON
-     GET  /collection             My Notebook: list saved notes (uses db.getAllNotes)
+     GET  /register               the form for making an account
+     POST /register               make the account (uses db.createUser), log in, go to /welcome
+     GET  /welcome                shown to a new user; leads to My Notebook
+     GET  /login                  the Log in form
+     POST /login                  check the username and password (uses db.getUserByUsername)
+     POST /logout                 log out, then go to /logged-out
+     GET  /logged-out             says "You are logged out"
+   The six notebook routes below need a login and act only on the user's own notes.
+     GET  /collection             My Notebook: list saved notes (uses db.getNotesByUser)
      POST /collection             save a note (uses db.createNote)
      GET  /collection/:id/edit    edit form for one note (uses db.getNoteById)
      POST /collection/:id/edit    update the note (uses db.updateNote)
