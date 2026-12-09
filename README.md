@@ -6,6 +6,10 @@ The site is hosted on Heroku. The Heroku app is connected to this GitHub reposit
 
 **This is the `login` branch.** It adds accounts to the app for the extra credit: visitors register, log in, and keep a notebook that only they can see. Assignment 3 as submitted is the `main` branch, which this branch leaves untouched. To look around without registering, log in as **demo** with the password **gallery-demo**. The section "Accounts (extra credit)" explains what was added.
 
+**Site for this branch:** https://gallery-notebook-login-fbb4f06bbae6.herokuapp.com/
+
+This is a second Heroku app that runs only this branch. It is updated by hand and is not connected to GitHub, so the live site above is unaffected by it.
+
 ## Team
 
 **Team name:** Chicago Art Scribers
