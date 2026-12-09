@@ -105,6 +105,19 @@ The four task flows in the next table were walked from start to finish.
 | C | Delete a note | My Notebook > "Delete note" > "Delete this note" > My Notebook | Works; the site asks first, and "Keep this note" returns without deleting. Ends with "Note deleted." |
 | D | Browse by style | Explore by Style > choose a movement > "Browse" > a result > Artwork | Works, with and without "Currently on view" |
 
+### Additional keyboard-only testing
+
+**Date:** December 8, 2026  
+**Browser:** Safari on macOS
+
+After using **Option + Tab** to navigate to the interactive elements in Safari on Mac, the following actions were completed successfully without using a mouse:
+
+- **Save:** Entered a note, selected a rating, reached the Save button using the keyboard, and submitted with Enter.
+- **Edit:** Navigated to Edit note, changed the note and rating using the keyboard, and submitted the changes.
+- **Delete:** Navigated to Delete note and completed the confirmation using the keyboard.
+
+**Result:** All three actions passed. Before using Option + Tab, regular Tab navigation did not reach the Save button.
+
 ### Issues and improvements
 
 The Heuristic column gives the number of the heuristic in the table that follows this one.
