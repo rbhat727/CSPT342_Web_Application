@@ -148,9 +148,9 @@ The following pages were tested at 200% browser zoom.
 | Artwork | Pass |
 | Search results | Pass |
 | Explore by Style (Impressionism, on view) | Pass |
-| Help | Minor issue: the numbers in the numbered list are slightly clipped on the left, but remain recognizable. |
+| Help | Pass |
 
-**Result:** All tested pages remained usable without horizontal scrolling. No text, buttons, or links overlapped. A minor clipping issue was noticed with the numbered list markers on Help.
+**Result:** All tested pages remained usable at 200% zoom without horizontal scrolling, clipped content, or overlapping text, buttons, or links.
 
 ### Form and search input testing
 
