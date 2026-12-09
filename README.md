@@ -118,6 +118,22 @@ After using **Option + Tab** to navigate to the interactive elements in Safari o
 
 **Result:** All three actions passed. Before using Option + Tab, regular Tab navigation did not reach the Save button.
 
+### Screen-reader testing (VoiceOver)
+
+**Date:** December 8, 2026  
+**Browser:** Safari on macOS  
+**Screen reader:** Apple VoiceOver
+
+VoiceOver was enabled using Command + Fn + F5. The following pages were checked by navigating through their content using Control + Option + Right Arrow.
+
+| Page | Elements checked | Result |
+|---|---|---|
+| Home | Site name, navigation links, and main heading | Pass |
+| Artwork | Artwork title, artist, image description, and Save a note form | Pass |
+| My Notebook | Notebook heading, artwork titles, and Edit and Delete links | Pass |
+
+**Result:** All three pages were read clearly by VoiceOver. No skipped, repeated, or confusing elements were noticed during testing.
+
 ### Issues and improvements
 
 The Heuristic column gives the number of the heuristic in the table that follows this one.
