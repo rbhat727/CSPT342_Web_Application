@@ -94,6 +94,8 @@ The four task flows in the next table were walked from start to finish.
 
 **A second reviewer.** On December 6 another member of the team ran WAVE on seven pages of the live site, checked the result pages at 200% zoom, saved a note from a phone, and read the wording of every page. Those findings are issues 29, 30 and 32.
 
+**Hands-on testing.** On December 8 a third member tested the live site in Safari with the keyboard alone, with VoiceOver, at 200% zoom, and with unusual input. The results are under "Hands-on checks", and the one fault found is issue 34.
+
 **Keeping the record.** To add a finding, add a row to the issues table with the next number, the page or flow, the heuristic number, and the WCAG criterion if one applies. When it is fixed, change its status to "Fixed" with the commit's short id.
 
 ### Task flows
@@ -104,68 +106,6 @@ The four task flows in the next table were walked from start to finish.
 | B | Change a note | My Notebook > "Edit note" > "Save changes" > My Notebook | Works; ends with "Note updated." Errors are handled as in flow A |
 | C | Delete a note | My Notebook > "Delete note" > "Delete this note" > My Notebook | Works; the site asks first, and "Keep this note" returns without deleting. Ends with "Note deleted." |
 | D | Browse by style | Explore by Style > choose a movement > "Browse" > a result > Artwork | Works, with and without "Currently on view" |
-
-### Additional keyboard-only testing
-
-**Date:** December 8, 2026  
-**Browser:** Safari on macOS
-
-After using **Option + Tab** to navigate to the interactive elements in Safari on Mac, the following actions were completed successfully without using a mouse:
-
-- **Save:** Entered a note, selected a rating, reached the Save button using the keyboard, and submitted with Enter.
-- **Edit:** Navigated to Edit note, changed the note and rating using the keyboard, and submitted the changes.
-- **Delete:** Navigated to Delete note and completed the confirmation using the keyboard.
-
-**Result:** All three actions passed. Before using Option + Tab, regular Tab navigation did not reach the Save button.
-
-### Screen-reader testing (VoiceOver)
-
-**Date:** December 8, 2026  
-**Browser:** Safari on macOS  
-**Screen reader:** Apple VoiceOver
-
-VoiceOver was enabled using Command + Fn + F5. The following pages were checked by navigating through their content using Control + Option + Right Arrow.
-
-| Page | Elements checked | Result |
-|---|---|---|
-| Home | Site name, navigation links, and main heading | Pass |
-| Artwork | Artwork title, artist, image description, and Save a note form | Pass |
-| My Notebook | Notebook heading, artwork titles, and Edit and Delete links | Pass |
-
-**Result:** All three pages were read clearly by VoiceOver. No skipped, repeated, or confusing elements were noticed during testing.
-
-### 200% zoom testing
-
-**Date:** December 8, 2026  
-**Browser:** Safari on macOS
-
-The following pages were tested at 200% browser zoom.
-
-| Page | Result |
-|---|---|
-| Home | Pass |
-| My Notebook | Pass |
-| Artwork | Pass |
-| Search results | Pass |
-| Explore by Style (Impressionism, on view) | Pass |
-| Help | Pass |
-
-**Result:** All tested pages remained usable at 200% zoom without horizontal scrolling, clipped content, or overlapping text, buttons, or links.
-
-### Form and search input testing
-
-**Date:** December 8, 2026
-
-The following input cases were tested:
-
-| Test | Result |
-|---|---|
-| Note containing only spaces | Pass — rejected |
-| Longer note with punctuation, accented characters, and emoji | Pass — saved and displayed correctly |
-| Search with no matching results | Pass — helpful no-results message displayed |
-| Search using an accented character (Cézanne) | Pass — results displayed correctly |
-
-**Result:** The app handled all tested inputs as expected.
 
 ### Issues and improvements
 
@@ -206,6 +146,7 @@ The Heuristic column gives the number of the heuristic in the table that follows
 | 31 | Search, Explore by Style | WAVE "Long alternative text" and "A nearby image has the same alternative text" on result lists: 11 alerts on one Search page and 4 on one style page, all from the museum's image descriptions | 8 | 1.1.1 | An empty description on every list thumbnail, My Notebook's included, since the title is beside it; the full description stays on the artwork page. A thumbnail that fails to load shows a "No image available" tile. Both pages now show no alerts | Fixed `7f7483d`, `e2ba2d0` |
 | 32 | Artwork | WAVE "Long alternative text" on the main image. Found by the second reviewer | 8 | 1.1.1 | Accepted: it is the museum's own description, written for people who cannot see the work, and this is the page where it belongs | Accepted |
 | 33 | Explore by Style | When the museum did not answer, the "Results for ..." heading still appeared above the message | 1, 9 | | The heading is shown only when the museum has answered | Fixed `0252862` |
+| 34 | Help | At 200% in Safari the numbers of the "Save a note" steps were partly cut off at the left edge. Found in the hands-on testing of December 8 | 4 | 1.4.4 | More room to the left of list items, the same for numbered and bulleted lists | Fixed `124520c` |
 
 ### The ten heuristics
 
@@ -214,7 +155,7 @@ The Heuristic column gives the number of the heuristic in the table that follows
 | 1 | Visibility of system status | Result counts; the open page marked in the menu; a confirmation after every change to a note, on the page and at the start of its title; "Loading..." while the data box fills; an "On view in..." line for works on display | 1, 2, 9, 10, 19, 23, 33 |
 | 2 | Match between the system and the real world | Plain names ("My Notebook", "Save a note"); results labelled as a gallery labels its works, with title, then artist and date; dates in Chicago time; notes that look like notebook pages | 3, 5, 14, 24, 30 |
 | 3 | User control and freedom | The menu on every page, with Home first; "Cancel and return to My Notebook" on the Edit form; a page that asks before a note is deleted, with "Keep this note"; links onward at the foot of every artwork page; return links on the error and not-found pages; nothing is saved until a button is pressed | 4, 12, 20, 27 |
-| 4 | Consistency and standards | One stylesheet; buttons act and links navigate, each with one look; the same result layout on Search and Explore by Style; the same note fields and checks on the Save and Edit forms; HTML that passes the W3C checker | 6, 7, 8, 13, 16, 22, 25 |
+| 4 | Consistency and standards | One stylesheet; buttons act and links navigate, each with one look; the same result layout on Search and Explore by Style; the same note fields and checks on the Save and Edit forms; HTML that passes the W3C checker | 6, 7, 8, 13, 16, 22, 25, 34 |
 | 5 | Error prevention | Required fields; length limits on the search box (100) and on notes (1,000); styles and ratings chosen from lists; deleting asks first; the server checks everything again | 17, 19, 20 |
 | 6 | Recognition rather than recall | Search words stay in the box and in the results heading; the chosen style stays selected; the Edit form shows the artwork's title and the existing note; the delete page shows the note in question; each notebook entry shows the image, title and artist | 9, 21, 25 |
 | 7 | Flexibility and efficiency of use | A "Skip to main content" link; every search and style view has an address that can be bookmarked or shared; the "on view" filter; the museum's record as JSON for those who want the data | 12, 28 |
@@ -251,7 +192,7 @@ The Heuristic column gives the number of the heuristic in the table that follows
 | 3.3.4 Error Prevention (Legal, Financial, Data) | Met | A note is checked before it is saved or changed. Deleting opens a page that shows the note and asks for confirmation |
 | 4.1.3 Status Messages | Met | Confirmations use `role="status"`; failures use `role="alert"`. The confirmation also begins the page title |
 | **Other criteria** | | |
-| 1.4.4 Resize Text | Met | Sizes are in `rem`; every page was checked at 200% |
+| 1.4.4 Resize Text | Met | Sizes are in `rem`; every page was checked at 200%, in Chrome by script and in Safari by hand (issue 34) |
 | 1.4.10 Reflow | Met | No sideways scrolling at 320 pixels on any page |
 | 1.4.12 Text Spacing | Met | With wider letter, word and line spacing, nothing is cut off |
 | 2.4.2 Page Titled | Met | Every page and every view has its own title; error states begin "Error:" |
@@ -326,6 +267,72 @@ WAVE on the live site:
 - WAVE's own score for both result pages on the evening of December 7 was 10 out of 10.
 - At 200% zoom the result lists go from three columns to two, and to one at phone width, with nothing cut off.
 - PageSpeed has not been rerun since the "before" set.
+
+### Hands-on checks
+
+A third member of the team tested the live site by hand on December 8, 2026, in Safari on macOS. One fault was found and fixed (issue 34).
+
+#### Keyboard only
+
+**Date:** December 8, 2026  
+**Browser:** Safari on macOS
+
+After using **Option + Tab** to navigate to the interactive elements in Safari on Mac, the following actions were completed successfully without using a mouse:
+
+- **Save:** Entered a note, selected a rating, reached the Save button using the keyboard, and submitted with Enter.
+- **Edit:** Navigated to Edit note, changed the note and rating using the keyboard, and submitted the changes.
+- **Delete:** Navigated to Delete note and completed the confirmation using the keyboard.
+
+**Result:** All three actions passed. Before using Option + Tab, regular Tab navigation did not reach the Save button. That is Safari's own default on macOS, where Tab stops only at text boxes and lists; Option + Tab, or Safari's setting "Press Tab to highlight each item on a webpage", reaches every control. In Chrome, Tab alone reaches every control on every page.
+
+#### Screen reader (VoiceOver)
+
+**Date:** December 8, 2026  
+**Browser:** Safari on macOS  
+**Screen reader:** Apple VoiceOver
+
+VoiceOver was enabled using Command + Fn + F5. The following pages were checked by navigating through their content using Control + Option + Right Arrow.
+
+| Page | Elements checked | Result |
+|---|---|---|
+| Home | Site name, navigation links, and main heading | Pass |
+| Artwork | Artwork title, artist, image description, and Save a note form | Pass |
+| My Notebook | Notebook heading, artwork titles, and Edit and Delete links | Pass |
+
+**Result:** All three pages were read clearly by VoiceOver. No skipped, repeated, or confusing elements were noticed during testing.
+
+#### 200% zoom
+
+**Date:** December 8, 2026  
+**Browser:** Safari on macOS
+
+The following pages were tested at 200% browser zoom.
+
+| Page | Result |
+|---|---|
+| Home | Pass |
+| My Notebook | Pass |
+| Artwork | Pass |
+| Search results | Pass |
+| Explore by Style (Impressionism, on view) | Pass |
+| Help | Pass |
+
+**Result:** All tested pages remained usable at 200% zoom without horizontal scrolling, clipped content, or overlapping text, buttons, or links. The first pass found the step numbers on Help partly cut off (issue 34); the table shows the result after the fix.
+
+#### Form and search input
+
+**Date:** December 8, 2026
+
+The following input cases were tested:
+
+| Test | Result |
+|---|---|
+| Note containing only spaces | Pass: rejected |
+| Longer note with punctuation, accented characters, and emoji | Pass: saved and displayed correctly |
+| Search with no matching results | Pass: helpful no-results message displayed |
+| Search using an accented character (Cézanne) | Pass: results displayed correctly |
+
+**Result:** The app handled all tested inputs as expected.
 
 ### Semantics and ARIA
 
