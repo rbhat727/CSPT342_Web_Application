@@ -4,6 +4,8 @@
 
 The site is hosted on Heroku. The Heroku app is connected to this GitHub repository and deploys the `main` branch automatically after every push. Notes saved on the live site reset whenever the app restarts.
 
+**This is the `login` branch.** It adds accounts to the app for the extra credit: visitors register, log in, and keep a notebook that only they can see. Assignment 3 as submitted is the `main` branch, which this branch leaves untouched. To look around without registering, log in as **demo** with the password **gallery-demo**. The section "Accounts (extra credit)" explains what was added.
+
 ## Team
 
 **Team name:** Chicago Art Scribers
@@ -35,9 +37,13 @@ Our target audience is museum visitors who want their trips to the Art Institute
 | Search | `/search` | Enter a keyword (artist, title, subject) and browse matching works from the Art Institute's collection, shown with thumbnail, title, artist, and date |
 | Explore by Style | `/styles` | Choose an art movement (Impressionism, Surrealism, Cubism, and others) and browse a gallery of works in that style; open any work's detail page |
 | Artwork Detail | `/artwork/:id` | View a large image of one work with its artist, date, medium, and credit line; save the work to My Notebook with a personal note and an optional rating from 1 to 5 |
-| My Notebook | `/collection` | See every saved work with its note, its rating, and the date it was saved; open any work's detail page; edit or remove an entry |
+| My Notebook | `/collection` | Needs an account. See every work you saved with its note, its rating, and the date it was saved; open any work's detail page; edit or remove an entry. Each user sees only their own notes |
 | Edit Entry | `/collection/:id/edit` | Change the note or rating on a saved work, or cancel and return to My Notebook |
 | Delete Entry | `/collection/:id/delete` | Read the note once more, then delete it or keep it and return to My Notebook |
+| Register | `/register` | Create an account with a username and a password |
+| Welcome | `/welcome` | Shown once a new account is made; leads into My Notebook |
+| Log in | `/login` | Log in, or use the demo account shown on the page |
+| Logged out | `/logged-out` | Confirms that you are logged out, with links to log in again or go Home |
 | Help | `/help` | Read how to find artwork and keep notes, what to expect from saved notes on the live site, and how to use the site with a keyboard |
 
 ## Application Goals
@@ -59,8 +65,39 @@ Our target audience is museum visitors who want their trips to the Art Institute
 | External API | Art Institute of Chicago API (api.artic.edu) |
 | API testing | Hoppscotch |
 | Hosting | Heroku |
+| Accounts | Passport.js (local strategy), express-session, memorystore, bcryptjs |
 
 The Art Institute API requires no key. The app sends the courtesy AIC-User-Agent header with every request.
+
+## Accounts (extra credit)
+
+This branch adds authentication and authorization with Passport.js.
+
+**What a visitor can do without an account:** read Home and Help, search the collection, browse by style, and open any artwork. **What needs an account:** My Notebook and everything in it. Saving, listing, editing and deleting all require a login and act only on the logged-in user's own notes.
+
+**How the three conditions of the extra credit are met.**
+
+| Condition | How |
+| --- | --- |
+| The login fits the rest of the application | The account is what makes "My Notebook" mine: before, every visitor shared one notebook; now each user has their own. The account links sit in the same menu, and the forms use the same fields, messages and styles as the note forms. A signed-out visitor who asks for a notebook page is sent to Log in and then returned to the page they asked for |
+| A new account lands on a welcome screen that connects to a dashboard | `POST /register` logs the new user in and redirects to `/welcome`, which greets them by name and leads to My Notebook, their own page |
+| Logging out notifies the user and redirects | The "Log out" button sends `POST /logout`, which ends the session and redirects to `/logged-out`. That page shows "You are logged out." in the same status message used for other confirmations |
+
+**How it works.**
+
+- **Passport's local strategy** checks a username and password against the `users` table.
+- **Passwords are never stored.** `bcryptjs` turns each one into a hash, and only the hash is kept. Logging in hashes what was typed and compares.
+- **Sessions.** `express-session` keeps a small record on the server for each logged-in visitor; the browser holds only a signed cookie with its id. The cookie is `HttpOnly` (page scripts cannot read it), `SameSite=Lax` (it is not sent with form posts from other sites) and, on the hosted site, `Secure` (https only). The secret that signs it comes from the `SESSION_SECRET` setting on the host and is not in the code.
+- **Authorization is in the queries.** Each notebook query asks for the note's id and its owner together (`WHERE id = ? AND user_id = ?`), so typing another user's note number into the address gives "Page not found".
+- **`requireLogin`** is one small function placed in front of the six notebook routes.
+- **Messages give nothing away.** A failed login says only that the username and password do not match, whichever was wrong.
+- **The return address is checked.** After logging in, a visitor goes back to the page they asked for only if it is an address inside this site.
+- **Log out is a button that sends a POST,** because following a link must never change anything.
+- **Nothing is left behind after logging out.** Pages built for a logged-in visitor are sent with `Cache-Control: no-store`, so the browser keeps no copy and the Back button cannot show the notebook again.
+
+**Limits, stated on the site as well.** Accounts, sessions and notes live in the same temporary storage as before, so they are cleared whenever the hosted site restarts. The demo account and its three notes return each time. The Register page asks visitors not to reuse a password from elsewhere.
+
+**Checks on this branch** (local copy, museum replaced by a stand-in): the W3C checker has no messages on 26 page states, signed out and signed in; the accessibility rules, sideways-scrolling, target-size and text-spacing tests pass on 15 page states at three widths; a scripted walk through the three conditions and the notebook flows passes 18 of 18 steps; two users were confirmed unable to open, change or delete each other's notes.
 
 ## Usability and Accessibility
 
@@ -79,6 +116,7 @@ This section records how the site was reviewed against Nielsen's ten usability h
 - "Note not saved", shown when the museum does not answer during a save
 - Explore by Style: empty, with results, on view only, and with the museum not answering
 - Help, Page not found, and the general error page
+- On this branch: Register and Log in, each also after a failed check; Welcome; Logged out; and the artwork page as a signed-out visitor sees it
 
 The four task flows in the next table were walked from start to finish.
 
@@ -205,8 +243,9 @@ The Heuristic column gives the number of the heuristic in the table that follows
 | 3.2.3 Consistent Navigation | Met | The same menu, in the same order, on every page |
 | 3.2.6 Consistent Help | Met | Help is the last item of the menu on every page |
 | 3.3.7 Redundant Entry | Met | No form asks for anything entered earlier |
+| 3.3.8 Accessible Authentication (Minimum) | Met | Logging in asks only for a username and password. Both fields can be pasted into and filled by a password manager (`autocomplete` is set); there is no puzzle and no code to copy |
 
-Criteria about audio, video, time limits, motion, dragging (2.5.7) and signing in (3.3.8) do not apply: the site has none of these.
+Criteria about audio, video, time limits, motion and dragging (2.5.7) do not apply: the site has none of these.
 
 **Contrast ratios.** WCAG asks for at least 4.5:1 for text and 3:1 for the edges of controls.
 
@@ -389,6 +428,8 @@ ARIA is used in nine places, each where HTML alone has no way to say the same th
 2. `npm start`
 3. Open http://localhost:3000
 
+On a hosted site the app needs one setting, `SESSION_SECRET`, a long random value that signs the login cookie. On your own computer a stand-in is used, so nothing needs setting.
+
 Use `npm run dev` while developing. It restarts the server when a JavaScript file changes.
 
 ### Routes
@@ -400,12 +441,21 @@ Use `npm run dev` while developing. It restarts the server when a JavaScript fil
 | GET | `/api/artworks/:id` | Returns one artwork's museum record as JSON | Artwork id in the address | Art Institute API |
 | GET | `/styles` | Shows works in one art movement | `style` and `onView` in the address | Art Institute API |
 | GET | `/help` | Explains how to use the site | None | |
-| GET | `/collection` | My Notebook: lists every saved note | Optional `status` in the address, added by the site after a note is saved, changed or deleted | `getAllNotes` (Retrieve) |
+| GET | `/register` | Shows the form for making an account | None | |
+| POST | `/register` | Makes the account, logs the new user in and opens `/welcome`. If a field fails a check, shows the form again with a message | Form fields `username`, `password` | `getUserByUsername`, `createUser` (Create) |
+| GET | `/welcome` | Greets a new user and leads to My Notebook. Needs a login | None | `getUserById` (Retrieve) |
+| GET | `/login` | Shows the Log in form | Optional `next` in the address: the page to return to | |
+| POST | `/login` | Checks the username and password. If they do not match, shows the form again with a message | Form fields `username`, `password`, `next` | `getUserByUsername` (Retrieve) |
+| POST | `/logout` | Ends the session and opens `/logged-out` | None | |
+| GET | `/logged-out` | Says "You are logged out" | None | |
+| GET | `/collection` | My Notebook: lists the logged-in user's notes. Needs a login | Optional `status` in the address, added by the site after a note is saved, changed or deleted | `getNotesByUser` (Retrieve) |
 | POST | `/collection` | Saves a note about an artwork. If the note fails a check, shows the form again with a message and the note kept | Form fields `artworkId`, `note`, `rating` | Art Institute API, `createNote` (Create) |
 | GET | `/collection/:id/edit` | Shows the form for editing one note | Note id in the address | `getNoteById` (Retrieve) |
 | POST | `/collection/:id/edit` | Updates a note. If the note fails a check, shows the form again with a message and the note kept | Note id in the address; form fields `note`, `rating` | `getNoteById`, `updateNote` (Update) |
 | GET | `/collection/:id/delete` | Shows one note and asks before deleting it | Note id in the address | `getNoteById` (Retrieve) |
 | POST | `/collection/:id/delete` | Deletes a note | Note id in the address | `deleteNote` (Delete) |
+
+The six `/collection` routes need a login and act only on the logged-in user's own notes; a signed-out visitor is sent to `/login` and returned afterwards.
 
 The artwork page shows the JSON from `/api/artworks/:id` in its "Museum data for this work (JSON)" section.
 
@@ -415,7 +465,7 @@ The artwork page shows the JSON from `/api/artworks/:id` in its "Museum data for
 | `app.js` | Middleware and all routes |
 | `database.js` | Every SQL query, each labeled, as functions the routes call |
 | `notebook.db` | The SQLite database file |
-| `reset-db.js` | Restores the database to three sample notes |
+| `reset-db.js` | Restores the database to the demo account and its three sample notes |
 | `views/layout.hbs` | Shared page frame: head, navigation and footer |
 | `views/` | One template per page, holding only that page's content |
 | `views/partials/` | Pieces shared by several pages: the note fields used by every note form |
@@ -426,8 +476,8 @@ The `hbs` package wraps every page in `views/layout.hbs` automatically.
 When a route renders a page, pass named values only, for example `res.render("delete-note", { title: "Delete note", note: noteForPage(note) })`. Never pass `req.body` or `req.query` whole.
 
 ### Database
-Saved notes reside in `notebook.db`, a SQLite file in the project folder. The app creates the `notes` table at startup if it is missing.
+Accounts and saved notes reside in `notebook.db`, a SQLite file in the project folder. The app creates the `users` and `notes` tables at startup if they are missing. Each note carries the id of the user it belongs to.
 
-- `npm run reset-db` removes every note and restores three sample notes.
+- `npm run reset-db` removes every account and note, then restores the demo account (username `demo`, password `gallery-demo`) with three sample notes.
 - Saving, editing or deleting a note while testing changes `notebook.db`, so Git lists it as modified. Run `git restore notebook.db` to discard those test changes before committing other work.
 
