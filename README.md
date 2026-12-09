@@ -134,6 +134,39 @@ VoiceOver was enabled using Command + Fn + F5. The following pages were checked 
 
 **Result:** All three pages were read clearly by VoiceOver. No skipped, repeated, or confusing elements were noticed during testing.
 
+### 200% zoom testing
+
+**Date:** December 8, 2026  
+**Browser:** Safari on macOS
+
+The following pages were tested at 200% browser zoom.
+
+| Page | Result |
+|---|---|
+| Home | Pass |
+| My Notebook | Pass |
+| Artwork | Pass |
+| Search results | Pass |
+| Explore by Style (Impressionism, on view) | Pass |
+| Help | Minor issue: the numbers in the numbered list are slightly clipped on the left, but remain recognizable. |
+
+**Result:** All tested pages remained usable without horizontal scrolling. No text, buttons, or links overlapped. A minor clipping issue was noticed with the numbered list markers on Help.
+
+### Form and search input testing
+
+**Date:** December 8, 2026
+
+The following input cases were tested:
+
+| Test | Result |
+|---|---|
+| Note containing only spaces | Pass — rejected |
+| Longer note with punctuation, accented characters, and emoji | Pass — saved and displayed correctly |
+| Search with no matching results | Pass — helpful no-results message displayed |
+| Search using an accented character (Cézanne) | Pass — results displayed correctly |
+
+**Result:** The app handled all tested inputs as expected.
+
 ### Issues and improvements
 
 The Heuristic column gives the number of the heuristic in the table that follows this one.
