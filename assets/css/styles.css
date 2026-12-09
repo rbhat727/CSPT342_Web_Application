@@ -89,12 +89,11 @@ a:hover {
 	margin-bottom: 0.5rem;
 }
 
-.prose ul {
-    padding-left: 1.25rem;
-}
-
+/* Wide enough that list numbers stay on the page when only the text is
+   enlarged (issue 34). Bullets share the value so every list lines up. */
+.prose ul,
 .prose ol {
-    padding-left: 1.75rem;
+	padding-left: 1.75rem;
 }
 
 /* For text that screen readers should hear and sighted readers do not need. */
