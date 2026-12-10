@@ -224,8 +224,8 @@ const MAX_QUERY_LENGTH = 100;
 // Longest note we accept. The note boxes have the same limit.
 const MAX_NOTE_LENGTH = 1000;
 
-// Limits for a new account. bcrypt reads only the first 72 characters of a
-// password, so longer ones are refused rather than silently cut short.
+// Limits for a new account. bcrypt reads only the first 72 bytes of a
+// password, so a longer one is refused rather than silently cut short.
 const MIN_USERNAME_LENGTH = 3;
 const MAX_USERNAME_LENGTH = 30;
 const MIN_PASSWORD_LENGTH = 8;
@@ -468,13 +468,13 @@ function checkRegisterForm(body) {
 		errors.username = `Choose a username of ${MIN_USERNAME_LENGTH} to ${MAX_USERNAME_LENGTH} characters.`;
 	} else if (!/^[A-Za-z0-9._-]+$/.test(username)) {
 		errors.username =
-			"Use only letters, numbers, full stops, hyphens and underscores.";
+			"Use only letters, numbers, periods, hyphens and underscores.";
 	}
 
 	if (password.length < MIN_PASSWORD_LENGTH) {
 		errors.password = `Choose a password of at least ${MIN_PASSWORD_LENGTH} characters.`;
-	} else if (password.length > MAX_PASSWORD_LENGTH) {
-		errors.password = `Choose a password of ${MAX_PASSWORD_LENGTH} characters or fewer.`;
+	} else if (Buffer.byteLength(password, "utf8") > MAX_PASSWORD_LENGTH) {
+		errors.password = `That password is too long. Choose a shorter one: ${MAX_PASSWORD_LENGTH} plain characters at most, fewer with accents or emoji.`;
 	}
 
 	return { username, password, errors };
