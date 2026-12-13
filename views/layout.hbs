@@ -15,18 +15,27 @@
 	<body>
 		<a class="skip-link" href="#main">Skip to main content</a>
 
-		<header class="site-header">
-			<div class="site-name">The Art Institute of Chicago Gallery Notebook</div>
-			<nav aria-label="Main">
-				<ul>
-					<li><a href="/"{{#if nav.home}} aria-current="page"{{/if}}>Home</a></li>
-					<li><a href="/search"{{#if nav.search}} aria-current="page"{{/if}}>Search</a></li>
-					<li><a href="/styles"{{#if nav.styles}} aria-current="page"{{/if}}>Explore by Style</a></li>
-					<li><a href="/collection"{{#if nav.notebook}} aria-current="page"{{/if}}{{#if nav.notebookSection}} aria-current="true"{{/if}}>My Notebook</a></li>
-					<li><a href="/help"{{#if nav.help}} aria-current="page"{{/if}}>Help</a></li>
-				</ul>
-			</nav>
-		</header>
+		
+<header class="site-header">
+    <a class="site-brand" href="/" aria-label="Chicago Art Scribers home">
+        <img
+            src="/images/chicago-art-scribers-logo.svg"
+            alt="Chicago Art Scribers"
+            class="site-logo"
+        >
+    </a>
+
+    <nav class="site-nav" aria-label="Main navigation">
+        <ul>
+            <li><a href="/"{{#if nav.home}} aria-current="page"{{/if}}>Home</a></li>
+            <li><a href="/search"{{#if nav.search}} aria-current="page"{{/if}}>Search</a></li>
+            <li><a href="/styles"{{#if nav.styles}} aria-current="page"{{/if}}>Explore by Style</a></li>
+            <li><a href="/collection"{{#if nav.notebook}} aria-current="page"{{/if}}{{#if nav.notebookSection}} aria-current="page"{{/if}}>My Notebook</a></li>
+            <li><a href="/help"{{#if nav.help}} aria-current="page"{{/if}}>Help</a></li>
+        </ul>
+    </nav>
+</header>
+
 
 		<main id="main">
 			{{#if notice}}
