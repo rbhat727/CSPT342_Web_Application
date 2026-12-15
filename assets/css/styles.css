@@ -110,35 +110,35 @@ a:hover {
 }
 
 /* ---------- Page frame and header ---------- */
-/* Skip link: hidden until a keyboard user tabs to it. */
+
+/* Skip link: clipped to nothing until a keyboard user tabs to it. */
 .skip-link {
 	position: absolute;
 	width: 1px;
 	height: 1px;
-	padding: 0;
 	margin: -1px;
+	padding: 0;
 	overflow: hidden;
 	clip: rect(0, 0, 0, 0);
 	white-space: nowrap;
 	border: 0;
 }
 
-.skip-link:focus,
-.skip-link:focus-visible {
-	position: absolute;
+.skip-link:focus {
 	top: 0.5rem;
 	left: 0.5rem;
-	z-index: 100;
+	z-index: 10;
 	width: auto;
 	height: auto;
-	padding: 0.625rem 1rem;
 	margin: 0;
+	padding: 0.625rem 1rem;
 	overflow: visible;
 	clip: auto;
 	white-space: normal;
-	color: #000000;
+	font-weight: 600;
 	background: #ffffff;
 	border: 2px solid #000000;
+	border-radius: 3px;
 }
 
 .site-header,
@@ -151,16 +151,21 @@ main,
 	padding-right: 1.25rem;
 }
 
+/* The header. On a narrow screen, and when the page is zoomed, the logo and
+   the site's name sit above the menu, and the menu rests on the dividing
+   line. From 56rem the menu moves up beside them. */
 .site-header {
+	position: relative;
 	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 1.5rem;
+	flex-direction: column;
+	gap: 0.5rem;
 	padding-top: 1rem;
-	padding-bottom: 1rem;
-	background: #ffffff;
-	color: #000000;
-	border-bottom: 1px solid #d0d0d0;
+}
+
+main {
+	flex: 1 0 auto;
+	padding-top: 2.5rem;
+	padding-bottom: 4rem;
 }
 
 /* The team's logo with the site's name beside it. */
@@ -189,17 +194,18 @@ main,
 .site-nav ul {
 	display: flex;
 	flex-wrap: wrap;
-	justify-content: flex-end;
-	gap: 0 1.5rem;
+	gap: 0 1rem;
 	margin: 0;
 	padding: 0;
 	list-style: none;
+	border-bottom: 1px solid #d0d0d0;
 }
 
 .site-nav a {
 	display: flex;
 	align-items: center;
 	min-height: 2.75rem;
+	/* The bar under the open page sits on the dividing line. */
 	margin-bottom: -1px;
 	color: #000000;
 	font-weight: 500;
@@ -212,27 +218,42 @@ main,
 	border-bottom-color: #6b6b6b;
 }
 
+/* The page the reader is on, or the section it belongs to: marked by weight
+   and a bar, not by colour. */
 .site-nav a[aria-current] {
 	font-weight: 700;
 	border-bottom-color: #000000;
 }
 
-main {
-	flex: 1 0 auto;
-	padding-top: 2.5rem;
-	padding-bottom: 4rem;
-}
-
-/* Responsive header */
-@media (max-width: 40rem) {
+@media (min-width: 56rem) {
 	.site-header {
-		align-items: flex-start;
-		flex-direction: column;
+		flex-direction: row;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1.5rem;
+		padding-bottom: 1rem;
+	}
+
+	/* The dividing line now runs under the whole header. It is drawn to the
+	   width of the page's content, to match every other rule on the page;
+	   1.25rem is the side padding set above. */
+	.site-header::after {
+		content: "";
+		position: absolute;
+		right: 1.25rem;
+		bottom: 0;
+		left: 1.25rem;
+		border-bottom: 1px solid #d0d0d0;
 	}
 
 	.site-nav ul {
-		justify-content: flex-start;
-		gap: 0 1rem;
+		justify-content: flex-end;
+		gap: 0 1.5rem;
+		border-bottom: 0;
+	}
+
+	.site-nav a {
+		margin-bottom: 0;
 	}
 }
 
