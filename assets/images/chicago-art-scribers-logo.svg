@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600" role="img" aria-labelledby="title desc">
   <title id="title">Chicago Art Scribers</title>
   <desc id="desc">Black outlined square logo with Chicago Art Scribers in bold black uppercase lettering on a white background.</desc>
-  <rect x="28" y="28" width="544" height="544" fill="#ffffff" stroke="#111111" stroke-width="12"/>
-  <g fill="#111111" font-family="Arial, Helvetica, sans-serif" font-weight="800" text-anchor="middle">
-    <text x="300" y="235" font-size="66" letter-spacing="2">CHICAGO</text>
-    <text x="300" y="325" font-size="86" letter-spacing="3">ART</text>
-    <text x="300" y="415" font-size="66" letter-spacing="1">SCRIBERS</text>
+  <rect x="14" y="14" width="572" height="572" fill="#ffffff" stroke="#000000" stroke-width="20"/>
+  <g fill="#000000" font-family="Arial, Helvetica, sans-serif" font-weight="800" text-anchor="middle">
+    <text x="300" y="218" font-size="100" textLength="470" lengthAdjust="spacingAndGlyphs">CHICAGO</text>
+    <text x="300" y="352" font-size="140" textLength="300" lengthAdjust="spacingAndGlyphs">ART</text>
+    <text x="300" y="470" font-size="100" textLength="500" lengthAdjust="spacingAndGlyphs">SCRIBERS</text>
   </g>
 </svg>
