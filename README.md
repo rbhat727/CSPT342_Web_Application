@@ -4,6 +4,12 @@
 
 The site is hosted on Heroku. The Heroku app is connected to this GitHub repository and deploys the `main` branch automatically after every push. Notes saved on the live site reset whenever the app restarts.
 
+**This is the `New_Nav_Integration` branch.** It rearranges the header: the team's logo and the site's name stand at the left, with the menu beside them. Assignment 3 as submitted is the `main` branch, which this branch leaves untouched. The review of the new header is recorded as issues 36 to 41.
+
+**Site for this branch:** https://gallery-notebook-newnav-984a36cc546d.herokuapp.com/
+
+This is a separate Heroku app that runs only this branch. It is updated by hand and is not connected to GitHub, so the live site above is unaffected by it.
+
 ## Team
 
 **Team name:** Chicago Art Scribers
@@ -64,7 +70,7 @@ The Art Institute API requires no key. The app sends the courtesy AIC-User-Agent
 
 ## Usability and Accessibility
 
-This section records how the site was reviewed against Nielsen's ten usability heuristics and WCAG 2.2 Level AA, what was found, and what was changed. It is kept up to date as the work continues. The latest full pass was on December 9, 2026.
+This section records how the site was reviewed against Nielsen's ten usability heuristics and WCAG 2.2 Level AA, what was found, and what was changed. It is kept up to date as the work continues. The latest full pass was on December 9, 2026. A review of the new header followed on December 14 (issues 36 to 41).
 
 ### Method
 
@@ -95,6 +101,8 @@ The four task flows in the next table were walked from start to finish.
 **A second reviewer.** On December 6 another member of the team ran WAVE on seven pages of the live site, checked the result pages at 200% zoom, saved a note from a phone, and read the wording of every page. Those findings are issues 29, 30 and 32.
 
 **Hands-on testing.** On December 8 a third member tested the live site in Safari with the keyboard alone, with VoiceOver, at 200% zoom, and with unusual input. The results are under "Hands-on checks", and the one fault found is issue 34. A final pass in Chrome, Safari and Firefox followed on December 9.
+
+**The new header.** On December 14 the header was rearranged on this branch and the team's logo was added. Before the change went further, every page was checked again on a local copy with the tools listed above, and the header was examined on its own: its links, the names a screen reader hears, its height on a phone, and how well the logo reads. Those findings are issues 36 to 41. WAVE and PageSpeed have yet to be run on the site for this branch.
 
 **Keeping the record.** To add a finding, add a row to the issues table with the next number, the page or flow, the heuristic number, and the WCAG criterion if one applies. When it is fixed, change its status to "Fixed" with the commit's short id.
 
@@ -147,19 +155,26 @@ The Heuristic column gives the number of the heuristic in the table that follows
 | 32 | Artwork | WAVE "Long alternative text" on the main image. Found by the second reviewer | 8 | 1.1.1 | Accepted: it is the museum's own description, written for people who cannot see the work, and this is the page where it belongs | Accepted |
 | 33 | Explore by Style | When the museum did not answer, the "Results for ..." heading still appeared above the message | 1, 9 | | The heading is shown only when the museum has answered | Fixed `0252862` |
 | 34 | Help | At 200% in Safari the numbers of the "Save a note" steps were partly cut off at the left edge. Found in the hands-on testing of December 8 | 4 | 1.4.4 | More room to the left of list items, the same for numbered and bulleted lists | Fixed `124520c` |
+| 35 | Home | The museum replaced its photograph of the lion, and the feature image, whose address was written into the template, stopped showing. Found on December 14 | 8 | | The template names the museum's current image. Every other page already asks the museum for the image on each visit | Fixed `97e7071` |
+| 36 | All pages | The header carried no mark of the team, and on a wide screen the site name and the menu took two rows | 4, 8 | | The team's logo stands at the top left, where visitors expect one, with the site name beside it and the menu on the same row. On a narrow screen the menu drops below | Improved `8aa6b48`, `6ec7bdb` |
+| 37 | All pages | In the first version of the new header the logo was a link to Home and stood beside the Home menu item: two neighbouring links to the same address, the fault already met in issues 12 and 29. The link's own label also took the place of the image's description | 8 | | The logo is a plain image described as "Chicago Art Scribers", and Home stays first in the menu | Fixed `6ec7bdb` |
+| 38 | All pages | In that first version the site's name was no longer on any page, only in the browser tab. The logo names the team, not the site | 1, 6 | | The site name stands beside the logo on every page | Fixed `6ec7bdb` |
+| 39 | All pages | The logo's lettering was set at about 9 pixels when the logo is shown at its 80-pixel size, and the image had no stated width and height, so the page could shift as it loaded | 8 | | The lettering fills more of the same square and is set at 13 pixels or more; the image states its size | Fixed `6ec7bdb`, `a75cfd3` |
+| 40 | All pages | The menu's landmark was named "Main navigation", which a screen reader reads as "Main navigation, navigation". On the Edit and Delete pages the My Notebook link was marked as the page itself | 4 | 4.1.2 | The landmark is named "Main" again. On pages inside My Notebook the link is marked `aria-current="true"`, as before | Fixed `6ec7bdb` |
+| 41 | All pages | In the menu, the bar shown under a link on hover was the same black as the bar under the open page. The new header's styles were indented with spaces, and ten colour variables and two blocks were never used | 1, 4 | | Hover shows a grey bar again, so only the open page has the black one. The unused rules are gone and the stylesheet follows the project's formatting | Fixed `6ec7bdb` |
 
 ### The ten heuristics
 
 | # | Heuristic | How the site meets it | Issues |
 | --- | --- | --- | --- |
-| 1 | Visibility of system status | Result counts; the open page marked in the menu; a confirmation after every change to a note, on the page and at the start of its title; "Loading..." while the data box fills; an "On view in..." line for works on display | 1, 2, 9, 10, 19, 23, 33 |
+| 1 | Visibility of system status | The site's name on every page; result counts; the open page marked in the menu; a confirmation after every change to a note, on the page and at the start of its title; "Loading..." while the data box fills; an "On view in..." line for works on display | 1, 2, 9, 10, 19, 23, 33, 38, 41 |
 | 2 | Match between the system and the real world | Plain names ("My Notebook", "Save a note"); results labelled as a gallery labels its works, with title, then artist and date; dates in Chicago time; notes that look like notebook pages | 3, 5, 14, 24, 30 |
 | 3 | User control and freedom | The menu on every page, with Home first; "Cancel and return to My Notebook" on the Edit form; a page that asks before a note is deleted, with "Keep this note"; links onward at the foot of every artwork page; return links on the error and not-found pages; nothing is saved until a button is pressed | 4, 12, 20, 27 |
-| 4 | Consistency and standards | One stylesheet; buttons act and links navigate, each with one look; the same result layout on Search and Explore by Style; the same note fields and checks on the Save and Edit forms; HTML that passes the W3C checker | 6, 7, 8, 13, 16, 22, 25, 34 |
+| 4 | Consistency and standards | One stylesheet; buttons act and links navigate, each with one look; the same result layout on Search and Explore by Style; the same note fields and checks on the Save and Edit forms; HTML that passes the W3C checker; the team's logo at the top left of every page | 6, 7, 8, 13, 16, 22, 25, 34, 36, 40, 41 |
 | 5 | Error prevention | Required fields; length limits on the search box (100) and on notes (1,000); styles and ratings chosen from lists; deleting asks first; the server checks everything again | 17, 19, 20 |
-| 6 | Recognition rather than recall | Search words stay in the box and in the results heading; the chosen style stays selected; the Edit form shows the artwork's title and the existing note; the delete page shows the note in question; each notebook entry shows the image, title and artist | 9, 21, 25 |
+| 6 | Recognition rather than recall | Search words stay in the box and in the results heading; the chosen style stays selected; the Edit form shows the artwork's title and the existing note; the delete page shows the note in question; each notebook entry shows the image, title and artist | 9, 21, 25, 38 |
 | 7 | Flexibility and efficiency of use | A "Skip to main content" link; every search and style view has an address that can be bookmarked or shared; the "on view" filter; the museum's record as JSON for those who want the data | 12, 28 |
-| 8 | Aesthetic and minimalist design | Artworks shown whole on a plain grey board; museum facts in a plain sans-serif and the reader's notes in a serif on ruled lines; technical data kept in a closed section; no link or image description repeats its neighbour | 4, 7, 24, 26, 29, 31, 32 |
+| 8 | Aesthetic and minimalist design | Artworks shown whole on a plain grey board; museum facts in a plain sans-serif and the reader's notes in a serif on ruled lines; technical data kept in a closed section; no link or image description repeats its neighbour | 4, 7, 24, 26, 29, 31, 32, 35, 36, 37, 39 |
 | 9 | Help users recognize, diagnose and recover from errors | When the museum does not answer, the page says so in its own words and says what to do; a form that fails a check comes back with the message beside the field and the typed note kept; a search with no match suggests another word; the not-found page links to Home and Search | 1, 11, 17, 18, 33 |
 | 10 | Help and documentation | A Help page in the menu on every page; a label on every field, with "(optional)" where a field may be left empty | 15 |
 
@@ -180,7 +195,7 @@ The Heuristic column gives the number of the heuristic in the table that follows
 | 1.4.11 Non-text Contrast | Met | Field borders 5.3:1; focus outline 8.4:1; the bar under the open menu item 21:1 |
 | 1.4.1 Use of Color | Met | Links in text are underlined; the open page is marked by weight and a bar; messages are words, not colour alone |
 | **Text alternatives** | | |
-| 1.1.1 Non-text Content | Met | The artwork page's image carries the museum's own description, or the title when it gives none. Home's feature image names the work, its maker and its date. Thumbnails in lists have an empty description, because the title beside each one already names the work |
+| 1.1.1 Non-text Content | Met | The artwork page's image carries the museum's own description, or the title when it gives none. Home's feature image names the work, its maker and its date. Thumbnails in lists have an empty description, because the title beside each one already names the work. The logo is described by the team's name |
 | **Labeled form controls** | | |
 | 1.3.1 Info and Relationships | Met | Landmarks, one `<h1>` per page with `<h2>` below it, lists, and a description list for an artwork's facts |
 | 3.3.2 Labels or Instructions | Met | Every field has a visible `<label>`; optional fields say so |
@@ -193,6 +208,7 @@ The Heuristic column gives the number of the heuristic in the table that follows
 | 4.1.3 Status Messages | Met | Confirmations use `role="status"`; failures use `role="alert"`. The confirmation also begins the page title |
 | **Other criteria** | | |
 | 1.4.4 Resize Text | Met | Sizes are in `rem`; every page was checked at 200%, in Chrome by script and in Safari by hand (issue 34) |
+| 1.4.5 Images of Text | Met | Text is real text throughout. The one exception is the team's logo, and the criterion exempts logos |
 | 1.4.10 Reflow | Met | No sideways scrolling at 320 pixels on any page |
 | 1.4.12 Text Spacing | Met | With wider letter, word and line spacing, nothing is cut off |
 | 2.4.2 Page Titled | Met | Every page and every view has its own title; error states begin "Error:" |
@@ -269,6 +285,21 @@ The same commit, on a local copy:
 | Keyboard walk | "Skip to main content" is the first stop on every page; every stop shows the outline |
 | The four task flows, clicked through in Chrome | 17 of 17 steps pass |
 | Screenshots of the result pages, My Notebook and Home, before and after the December 7 changes | Identical at all three widths |
+
+**The new header** (this branch, December 14, 2026, commit `a75cfd3`), on a local copy:
+
+| Check | Result |
+| --- | --- |
+| W3C checker, same version, on 13 page states | 0 errors, 0 warnings, 0 info lines |
+| axe-core in Chrome, WCAG 2.2 A and AA rules, 29 page states at three widths | No failures |
+| Sideways scrolling and text spacing tests at 1280, 640 and 320 pixels | Pass on every page at every width |
+| Keyboard walk | "Skip to main content" is the first stop on every page and Home is the second; every stop shows the outline |
+| The four task flows, clicked through in Chrome | 17 of 17 steps pass |
+| Lighthouse 13.8, run locally on six pages | Accessibility 100 and SEO 100 on each; no layout shift |
+| The header itself | No neighbouring links to the same address; no sideways scrolling down to 256 pixels; if the logo fails to load, its description shows in the same space |
+
+- The target-size test reports the skip link as 1 by 1 pixel while it is hidden. Once it has focus it measures 191 by 49.
+- WAVE and PageSpeed have not yet been run on the site for this branch. The "after" table above describes the earlier header.
 
 WAVE on the live site while the work was under way:
 
@@ -419,7 +450,7 @@ The artwork page shows the JSON from `/api/artworks/:id` in its "Museum data for
 | `views/layout.hbs` | Shared page frame: head, navigation and footer |
 | `views/` | One template per page, holding only that page's content |
 | `views/partials/` | Pieces shared by several pages: the note fields used by every note form |
-| `assets/` | Static files: the site icon, and the folders `css/` and `images/` |
+| `assets/` | Static files: the site icon, and the folders `css/` and `images/`. The team's logo is `images/chicago-art-scribers-logo.svg` |
 
 The `hbs` package wraps every page in `views/layout.hbs` automatically.
 
