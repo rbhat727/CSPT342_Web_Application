@@ -4,7 +4,7 @@
 
 The site is hosted on Heroku. The Heroku app is connected to this GitHub repository and deploys the `main` branch automatically after every push. Notes saved on the live site reset whenever the app restarts.
 
-**This is the `New_Nav_Integration` branch.** It rearranges the header: the team's logo and the site's name stand at the left, with the menu beside them. Assignment 3 as submitted is the `main` branch, which this branch leaves untouched. The review of the new header is recorded as issues 36 to 41.
+**This is the `New_Nav_Integration` branch.** It rearranges the header: the team's logo and the site's name stand at the left, with the menu beside them. Assignment 3 as submitted is the `main` branch, which this branch leaves untouched. The review of the new header is recorded as issues 36 to 42.
 
 **Site for this branch:** https://gallery-notebook-newnav-984a36cc546d.herokuapp.com/
 
@@ -70,7 +70,7 @@ The Art Institute API requires no key. The app sends the courtesy AIC-User-Agent
 
 ## Usability and Accessibility
 
-This section records how the site was reviewed against Nielsen's ten usability heuristics and WCAG 2.2 Level AA, what was found, and what was changed. It is kept up to date as the work continues. The latest full pass was on December 9, 2026. A review of the new header followed on December 14 (issues 36 to 41).
+This section records how the site was reviewed against Nielsen's ten usability heuristics and WCAG 2.2 Level AA, what was found, and what was changed. It is kept up to date as the work continues. The latest full pass was on December 9, 2026. A review of the new header followed on December 14 and 15 (issues 36 to 42).
 
 ### Method
 
@@ -102,7 +102,7 @@ The four task flows in the next table were walked from start to finish.
 
 **Hands-on testing.** On December 8 a third member tested the live site in Safari with the keyboard alone, with VoiceOver, at 200% zoom, and with unusual input. The results are under "Hands-on checks", and the one fault found is issue 34. A final pass in Chrome, Safari and Firefox followed on December 9.
 
-**The new header.** On December 14 the header was rearranged on this branch and the team's logo was added. Before the change went further, every page was checked again on a local copy with the tools listed above, and the header was examined on its own: its links, the names a screen reader hears, its height on a phone, and how well the logo reads. Those findings are issues 36 to 41. WAVE and PageSpeed have yet to be run on the site for this branch.
+**The new header.** On December 14 the header was rearranged on this branch and the team's logo was added. Before the change went further, every page was checked again on a local copy with the tools listed above, and the header was examined on its own: its links, the names a screen reader hears, its height on a phone, and how well the logo reads. Those findings are issues 36 to 41. On December 15 the header was set beside the earlier one and refined (issue 42). The site for this branch was then checked with the W3C checker, WAVE and PageSpeed, and by hand in Chrome, Safari and Firefox, with VoiceOver in Safari.
 
 **Keeping the record.** To add a finding, add a row to the issues table with the next number, the page or flow, the heuristic number, and the WCAG criterion if one applies. When it is fixed, change its status to "Fixed" with the commit's short id.
 
@@ -162,6 +162,7 @@ The Heuristic column gives the number of the heuristic in the table that follows
 | 39 | All pages | The logo's lettering was set at about 9 pixels when the logo is shown at its 80-pixel size, and the image had no stated width and height, so the page could shift as it loaded | 8 | | The lettering fills more of the same square and is set at 13 pixels or more; the image states its size | Fixed `6ec7bdb`, `a75cfd3` |
 | 40 | All pages | The menu's landmark was named "Main navigation", which a screen reader reads as "Main navigation, navigation". On the Edit and Delete pages the My Notebook link was marked as the page itself | 4 | 4.1.2 | The landmark is named "Main" again. On pages inside My Notebook the link is marked `aria-current="true"`, as before | Fixed `6ec7bdb` |
 | 41 | All pages | In the menu, the bar shown under a link on hover was the same black as the bar under the open page. The new header's styles were indented with spaces, and ten colour variables and two blocks were never used | 1, 4 | | Hover shows a grey bar again, so only the open page has the black one. The unused rules are gone and the stylesheet follows the project's formatting | Fixed `6ec7bdb` |
+| 42 | All pages | A second look at the new header, set beside the earlier one. When it stacked, on a narrow screen or at 200% zoom, it was taller than before: at 200% zoom the page's heading began more than halfway down the screen. On screens a little wider than a phone the menu broke into two rows beside the logo. The dividing line ran past the page's content, and the skip link had lost its rounded corners and weight | 4, 8 | | Stacked, the menu rests on the dividing line, which recovers 32 pixels of height. The menu sits beside the logo only when it fits on one line. The line ends at the content's edges, and the skip link matches the other controls again | Fixed `dad3e0c` |
 
 ### The ten heuristics
 
@@ -170,11 +171,11 @@ The Heuristic column gives the number of the heuristic in the table that follows
 | 1 | Visibility of system status | The site's name on every page; result counts; the open page marked in the menu; a confirmation after every change to a note, on the page and at the start of its title; "Loading..." while the data box fills; an "On view in..." line for works on display | 1, 2, 9, 10, 19, 23, 33, 38, 41 |
 | 2 | Match between the system and the real world | Plain names ("My Notebook", "Save a note"); results labelled as a gallery labels its works, with title, then artist and date; dates in Chicago time; notes that look like notebook pages | 3, 5, 14, 24, 30 |
 | 3 | User control and freedom | The menu on every page, with Home first; "Cancel and return to My Notebook" on the Edit form; a page that asks before a note is deleted, with "Keep this note"; links onward at the foot of every artwork page; return links on the error and not-found pages; nothing is saved until a button is pressed | 4, 12, 20, 27 |
-| 4 | Consistency and standards | One stylesheet; buttons act and links navigate, each with one look; the same result layout on Search and Explore by Style; the same note fields and checks on the Save and Edit forms; HTML that passes the W3C checker; the team's logo at the top left of every page | 6, 7, 8, 13, 16, 22, 25, 34, 36, 40, 41 |
+| 4 | Consistency and standards | One stylesheet; buttons act and links navigate, each with one look; the same result layout on Search and Explore by Style; the same note fields and checks on the Save and Edit forms; HTML that passes the W3C checker; the team's logo at the top left of every page | 6, 7, 8, 13, 16, 22, 25, 34, 36, 40, 41, 42 |
 | 5 | Error prevention | Required fields; length limits on the search box (100) and on notes (1,000); styles and ratings chosen from lists; deleting asks first; the server checks everything again | 17, 19, 20 |
 | 6 | Recognition rather than recall | Search words stay in the box and in the results heading; the chosen style stays selected; the Edit form shows the artwork's title and the existing note; the delete page shows the note in question; each notebook entry shows the image, title and artist | 9, 21, 25, 38 |
 | 7 | Flexibility and efficiency of use | A "Skip to main content" link; every search and style view has an address that can be bookmarked or shared; the "on view" filter; the museum's record as JSON for those who want the data | 12, 28 |
-| 8 | Aesthetic and minimalist design | Artworks shown whole on a plain grey board; museum facts in a plain sans-serif and the reader's notes in a serif on ruled lines; technical data kept in a closed section; no link or image description repeats its neighbour | 4, 7, 24, 26, 29, 31, 32, 35, 36, 37, 39 |
+| 8 | Aesthetic and minimalist design | Artworks shown whole on a plain grey board; museum facts in a plain sans-serif and the reader's notes in a serif on ruled lines; technical data kept in a closed section; no link or image description repeats its neighbour | 4, 7, 24, 26, 29, 31, 32, 35, 36, 37, 39, 42 |
 | 9 | Help users recognize, diagnose and recover from errors | When the museum does not answer, the page says so in its own words and says what to do; a form that fails a check comes back with the message beside the field and the typed note kept; a search with no match suggests another word; the not-found page links to Home and Search | 1, 11, 17, 18, 33 |
 | 10 | Help and documentation | A Help page in the menu on every page; a label on every field, with "(optional)" where a field may be left empty | 15 |
 
@@ -298,8 +299,24 @@ The same commit, on a local copy:
 | Lighthouse 13.8, run locally on six pages | Accessibility 100 and SEO 100 on each; no layout shift |
 | The header itself | No neighbouring links to the same address; no sideways scrolling down to 256 pixels; if the logo fails to load, its description shows in the same space |
 
-- The target-size test reports the skip link as 1 by 1 pixel while it is hidden. Once it has focus it measures 191 by 49.
-- WAVE and PageSpeed have not yet been run on the site for this branch. The "after" table above describes the earlier header.
+- The target-size test reports the skip link as 1 by 1 pixel while it is hidden. Once it has focus it measures 194 by 49.
+- Apart from Lighthouse, these checks were repeated on December 15 on commit `dad3e0c`, after the changes of issue 42, with the same results.
+
+**The site for this branch** (December 15, 2026, commit `dad3e0c`):
+
+| Check | Result |
+| --- | --- |
+| W3C checker on the nine pages | No errors or warnings on any page |
+| WAVE on the nine pages | 0 errors and 0 contrast errors on every page. No alerts on eight pages; one on Artwork, "Long alternative text" (issue 32). WAVE score 10 of 10 on Home and Artwork |
+| PageSpeed, mobile, on Home, Search results and Artwork | Accessibility 100, Best Practices 100 and SEO 100 on each; performance close to the earlier figures |
+| The header, by hand | One row at full width; the menu drops below the logo as the window narrows, and at 200% and 400% zoom, with no sideways scrolling. The logo is not a link. Hover shows a grey bar, and My Notebook stays marked on the Edit and Delete pages |
+| The four task flows, by hand | Save, edit, cancel a delete, delete, and browse by style all pass |
+| Errors and unusual input | An empty note, a search with no match, markup typed into the search box and two bad addresses are all handled |
+| Keyboard alone | The skip link is the first stop and Home the second; a note was saved without the mouse |
+| VoiceOver in Safari | The logo is read as "Chicago Art Scribers, image", the menu as "Main, navigation", and the open page as current; form fields are read with their labels |
+| Firefox and Safari | The same results as in Chrome |
+
+The nine pages are those of the "after" table above, which itself describes the earlier header.
 
 WAVE on the live site while the work was under way:
 
