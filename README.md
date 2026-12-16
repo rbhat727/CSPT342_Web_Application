@@ -2,13 +2,15 @@
 
 **Live site:** https://gallery-notebook-b73d75302f22.herokuapp.com/
 
-The site is hosted on Heroku. The Heroku app is connected to this GitHub repository and deploys the `main` branch automatically after every push. Notes saved on the live site reset whenever the app restarts.
+The site was hosted on Heroku. The Heroku app was connected to this GitHub repository and deployed the `main` branch automatically after every push. Notes saved on the live site reset whenever the app restarted.
 
 **This is the `login` branch.** It adds accounts to the app for the extra credit: visitors register, log in, and keep a notebook that only they can see. Assignment 3 as submitted is the `main` branch, which this branch leaves untouched. To look around without registering, log in as **demo** with the password **gallery-demo**. The section "Accounts (extra credit)" explains what was added.
 
 **Site for this branch:** https://gallery-notebook-login-fbb4f06bbae6.herokuapp.com/
 
-This is a second Heroku app that runs only this branch. It is updated by hand and is not connected to GitHub, so the live site above is unaffected by it.
+This was a second Heroku app that ran only this branch. It was updated by hand and was not connected to GitHub, so the live site above was unaffected by it.
+
+**Retired on December 16, 2026.** The project has been graded and both Heroku apps have been closed, so neither address above answers any longer. The rest of this README describes the two sites as they ran and as they were graded. One change came after the last full pass: on December 14 the home page's featured image was pointed at the museum's current photograph of the lion, which the museum had replaced (commit `de732bd`). The code still runs on your own computer, where the login needs no setting: see "Run the app" near the end.
 
 ## Team
 
@@ -68,7 +70,7 @@ Our target audience is museum visitors who want their trips to the Art Institute
 | Database | SQLite |
 | External API | Art Institute of Chicago API (api.artic.edu) |
 | API testing | Hoppscotch |
-| Hosting | Heroku |
+| Hosting | Heroku, until the site was retired on December 16, 2026 |
 | Accounts | Passport.js (local strategy), express-session, memorystore, bcryptjs |
 
 The Art Institute API requires no key. The app sends the courtesy AIC-User-Agent header with every request.
@@ -99,13 +101,13 @@ This branch adds authentication and authorization with Passport.js.
 - **Log out is a button that sends a POST,** because following a link must never change anything.
 - **Nothing is left behind after logging out.** Pages built for a logged-in visitor are sent with `Cache-Control: no-store`, so the browser keeps no copy and the Back button cannot show the notebook again.
 
-**Limits, stated on the site as well.** Accounts, sessions and notes live in the same temporary storage as before, so they are cleared whenever the hosted site restarts. The demo account and its three notes return each time. The Register page asks visitors not to reuse a password from elsewhere.
+**Limits, stated on the site as well.** Accounts, sessions and notes live in the same temporary storage as before, so they are cleared whenever a hosted copy of the site restarts. The demo account and its three notes return each time. The Register page asks visitors not to reuse a password from elsewhere.
 
 **Checks on this branch** (local copy, museum replaced by a stand-in): the W3C checker has no messages on 26 page states, signed out and signed in; the accessibility rules, sideways-scrolling, target-size and text-spacing tests pass on 15 page states at three widths; a scripted walk through the three conditions and the notebook flows passes 18 of 18 steps; two users were confirmed unable to open, change or delete each other's notes.
 
 ## Usability and Accessibility
 
-This section records how the site was reviewed against Nielsen's ten usability heuristics and WCAG 2.2 Level AA, what was found, and what was changed. It is kept up to date as the work continues. The latest full pass was on December 9, 2026.
+This section records how the site was reviewed against Nielsen's ten usability heuristics and WCAG 2.2 Level AA, what was found, and what was changed. It was kept up to date while the work continued. The latest full pass was on December 9, 2026.
 
 ### Method
 
@@ -424,7 +426,7 @@ ARIA is used in nine places, each where HTML alone has no way to say the same th
 ## Development
 
 ### Requirements
-- Node.js 26 (the version the hosted site runs; `package.json` names it)
+- Node.js 26 (the version the hosted site ran; `package.json` names it)
 - npm
 
 ### Run the app
