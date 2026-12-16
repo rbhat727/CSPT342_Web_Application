@@ -2,7 +2,9 @@
 
 **Live site:** https://gallery-notebook-b73d75302f22.herokuapp.com/
 
-The site is hosted on Heroku. The Heroku app is connected to this GitHub repository and deploys the `main` branch automatically after every push. Notes saved on the live site reset whenever the app restarts.
+The site was hosted on Heroku. The Heroku app was connected to this GitHub repository and deployed the `main` branch automatically after every push. Notes saved on the live site reset whenever the app restarted.
+
+**Retired on December 16, 2026.** The project has been graded and the Heroku app has been closed, so the address above no longer answers. The rest of this README describes the site as it ran and as it was graded. One change came after the last full pass: on December 14 the home page's featured image was pointed at the museum's current photograph of the lion, which the museum had replaced (commit `97e7071`). The code still runs on your own computer: see "Run the app" near the end.
 
 ## Team
 
@@ -58,13 +60,13 @@ Our target audience is museum visitors who want their trips to the Art Institute
 | Database | SQLite |
 | External API | Art Institute of Chicago API (api.artic.edu) |
 | API testing | Hoppscotch |
-| Hosting | Heroku |
+| Hosting | Heroku, until the site was retired on December 16, 2026 |
 
 The Art Institute API requires no key. The app sends the courtesy AIC-User-Agent header with every request.
 
 ## Usability and Accessibility
 
-This section records how the site was reviewed against Nielsen's ten usability heuristics and WCAG 2.2 Level AA, what was found, and what was changed. It is kept up to date as the work continues. The latest full pass was on December 9, 2026.
+This section records how the site was reviewed against Nielsen's ten usability heuristics and WCAG 2.2 Level AA, what was found, and what was changed. It was kept up to date while the work continued. The latest full pass was on December 9, 2026.
 
 ### Method
 
@@ -381,7 +383,7 @@ ARIA is used in nine places, each where HTML alone has no way to say the same th
 ## Development
 
 ### Requirements
-- Node.js 26 (the version the hosted site runs; `package.json` names it)
+- Node.js 26 (the version the hosted site ran; `package.json` names it)
 - npm
 
 ### Run the app
